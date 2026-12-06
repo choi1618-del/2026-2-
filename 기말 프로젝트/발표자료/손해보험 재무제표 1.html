@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>질문 1 · 손해보험 업종 영업이익률 vs 주가 수익률</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 2.5rem 1.5rem;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    header h1 { margin: 0 0 0.45rem; font-size: 1.8rem; }
+    header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-bottom: 0.65rem;
+    }
+    main { padding: 2rem 0 4rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.6rem;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.28rem;
+      border-left: 4px solid var(--primary);
+      padding-left: 0.75rem;
+    }
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0;
+    }
+    .def-box {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 0.88rem;
+    }
+    .def-box strong { display: block; color: var(--primary); margin-bottom: 0.25rem; }
+    .formula {
+      display: inline-block;
+      background: #e2e8f0;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      font-family: "Consolas", monospace;
+      font-size: 0.84rem;
+      margin: 0.2rem 0;
+    }
+    .conclusion-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      font-size: 1.02rem;
+      margin: 1.1rem 0;
+    }
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 1.25rem;
+    }
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem;
+      background: #fff;
+    }
+    .heatmap-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      background: #fff;
+      margin-top: 0.75rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.75rem;
+    }
+    th, td {
+      padding: 0.62rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2),
+    th:nth-child(3), td:nth-child(3) { text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); }
+    tr:hover { background: #f1f5f9; }
+    .pos { color: #dc2626; font-weight: 600; }
+    .neg { color: #2563eb; font-weight: 600; }
+    .note { font-size: 0.84rem; color: var(--muted); margin-top: 0.7rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">2차 프로젝트 · 재무제표 기반 업종·종목 심층 분석</div>
+      <h1>손해보험 업종 재무제표 분석 리포트 (질문 1)</h1>
+      <p>분석 대상: 손해보험 순수 보통주 10종목 (생명보험 4사 제외) · 분석 기간: 2024-04-15 ~ 2026-09-02 (583거래일)</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="q1-section">
+      <h2>질문 1. 업종 안에서 영업이익률이 높은 종목이 주가 수익률도 높았는가?</h2>
+
+      <div class="def-grid">
+        <div class="def-box">
+          <strong>① 누적 주가수익률 (R<sub>i</sub>)</strong>
+          관측 시작일(T<sub>0</sub>) 수정주가 대비 종료일(T<sub>T</sub>) 수정주가의 수익률입니다. (주식수 비율 <code>prev_shares/curr_shares</code> 기반 보정)<br>
+          <span class="formula">R<sub>i</sub> = (P<sup>adj</sup><sub>i,T</sub> / P<sup>adj</sup><sub>i,0</sub> &minus; 1) &times; 100 (%)</span>
+        </div>
+        <div class="def-box">
+          <strong>② 초기 영업이익률 (OPM<sub>i,0</sub> · T<sub>0</sub> 주지표)</strong>
+          보험업의 4분기 결산 계절성을 완화하기 위해 <b>확정 연간 실적(freq='Y', is_est=0)</b>을 기본으로 채택하며, T<sub>0</sub> 시점에 이미 공시된 값을 주지표로 씁니다. (일별 평균OPM은 사후 발표치 포함 기술용 보조 지표)<br>
+          <span class="formula">OPM = (영업이익 &divide; 매출액) &times; 100 (%)</span>
+        </div>
+        <div class="def-box">
+          <strong>③ 영업이익률 변화폭 (&Delta;OPM<sub>i</sub> · 동시기 관계)</strong>
+          종료 시점 최신 확정 연간 OPM에서 초기 OPM을 차감한 값으로, 주가 수익률과 <b>동일 기간(T<sub>0</sub>&rarr;T<sub>T</sub>) 중 발생한 동시기(contemporaneous) 관계</b>이지 사전 예측 지표가 아닙니다.<br>
+          <span class="formula">&Delta;OPM<sub>i</sub> = OPM<sub>i,T</sub> &minus; OPM<sub>i,0</sub> (%p)</span>
+        </div>
+        <div class="def-box">
+          <strong>④ 상관계수 검정 및 표본 기준 (N = 10)</strong>
+          종목 수가 10개로 소표본이므로 특정 종목 급등(이상치)에 민감한 <b>피어슨 상관계수(r)</b>와 순위 기반 비모수 지표인 <b>스피어만 순위상관계수(&rho;)</b>를 함께 제시합니다. (서울보증보험은 2025년 3월 상장 이후 동일 기준 적용)
+        </div>
+      </div>
+
+      <div class="conclusion-box" id="q1-conclusion"></div>
+
+      <div class="controls">
+        <button class="btn active" onclick="updateQ1Charts('ALL', this)">전체 10종목 보기</button>
+        <button class="btn" onclick="updateQ1Charts('원수·재보험', this)">원수·재보험 8종목만 보기 (GA 제외)</button>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-box"><div id="chart-q1-level" style="height:430px;"></div></div>
+        <div class="chart-box"><div id="chart-q1-change" style="height:430px;"></div></div>
+      </div>
+
+      <h3 style="margin-top:1.7rem; font-size:1.08rem;">[세부 질문 히트맵] T<sub>0</sub> 원래 고마진 종목 vs 동시기 이익률 개선 종목 — 어느 쪽이 더 올랐는가?</h3>
+      <div class="heatmap-wrap">
+        <div id="chart-q1-heatmap" style="height:380px;"></div>
+      </div>
+
+      <h3 style="margin-top:1.7rem; font-size:1.08rem;">[종목별 상세 데이터] 손해보험 10종목 초기 영업이익률(주지표), 변화폭 및 보조 지표</h3>
+      <table id="q1-table">
+        <thead>
+          <tr>
+            <th>종목코드</th>
+            <th>종목명</th>
+            <th>유형</th>
+            <th>관측시작일</th>
+            <th>초기 OPM(%) [주지표]</th>
+            <th>최종 OPM(%)</th>
+            <th>OPM 변화(%p) [동시기]</th>
+            <th>평균 OPM(%) [보조]</th>
+            <th>누적수익률(%)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="note" id="q1-adj-note"></p>
+      <p class="note" id="q1-note"></p>
+    </section>
+  </main>
+
+  <script>
+    const records = [{"종목코드": "031210", "종목명": "서울보증보험", "유형": "원수·재보험", "관측시작일": "2025-03-14", "관측종료일": "2026-09-02", "초기OPM(%)": 28.34, "최종OPM(%)": 13.62, "OPM변화(%p)": -14.73, "평균OPM_보조(%)": 11.79, "누적수익률(%)": 35.94, "그룹구분": "2. 초기 고마진 + 마진 둔화"}, {"종목코드": "000400", "종목명": "롯데손해보험", "유형": "원수·재보험", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 15.38, "최종OPM(%)": 2.01, "OPM변화(%p)": -13.37, "평균OPM_보조(%)": 7.26, "누적수익률(%)": -35.09, "그룹구분": "2. 초기 고마진 + 마진 둔화"}, {"종목코드": "000540", "종목명": "흥국화재", "유형": "원수·재보험", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 12.16, "최종OPM(%)": 5.31, "OPM변화(%p)": -6.86, "평균OPM_보조(%)": 7.9, "누적수익률(%)": -8.72, "그룹구분": "2. 초기 고마진 + 마진 둔화"}, {"종목코드": "000810", "종목명": "삼성화재", "유형": "원수·재보험", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 11.32, "최종OPM(%)": 10.73, "OPM변화(%p)": -0.59, "평균OPM_보조(%)": 11.37, "누적수익률(%)": 126.94, "그룹구분": "2. 초기 고마진 + 마진 둔화"}, {"종목코드": "005830", "종목명": "DB손해보험", "유형": "원수·재보험", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 11.31, "최종OPM(%)": 10.34, "OPM변화(%p)": -0.97, "평균OPM_보조(%)": 11.06, "누적수익률(%)": 110.71, "그룹구분": "2. 초기 고마진 + 마진 둔화"}, {"종목코드": "211050", "종목명": "인카금융서비스", "유형": "GA(대리점)", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 8.37, "최종OPM(%)": 9.28, "OPM변화(%p)": 0.91, "평균OPM_보조(%)": 9.16, "누적수익률(%)": 123.82, "그룹구분": "3. 초기 저마진 + 마진 개선"}, {"종목코드": "003690", "종목명": "코리안리", "유형": "원수·재보험", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 5.22, "최종OPM(%)": 7.02, "OPM변화(%p)": 1.8, "평균OPM_보조(%)": 5.78, "누적수익률(%)": 94.63, "그룹구분": "3. 초기 저마진 + 마진 개선"}, {"종목코드": "000370", "종목명": "한화손해보험", "유형": "원수·재보험", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 5.05, "최종OPM(%)": 5.77, "OPM변화(%p)": 0.72, "평균OPM_보조(%)": 5.8, "누적수익률(%)": 101.17, "그룹구분": "3. 초기 저마진 + 마진 개선"}, {"종목코드": "001450", "종목명": "현대해상", "유형": "원수·재보험", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 4.95, "최종OPM(%)": 6.96, "OPM변화(%p)": 2.01, "평균OPM_보조(%)": 6.2, "누적수익률(%)": 79.15, "그룹구분": "3. 초기 저마진 + 마진 개선"}, {"종목코드": "244920", "종목명": "에이플러스에셋", "유형": "GA(대리점)", "관측시작일": "2024-04-15", "관측종료일": "2026-09-02", "초기OPM(%)": 2.14, "최종OPM(%)": 4.29, "OPM변화(%p)": 2.15, "평균OPM_보조(%)": 4.04, "누적수익률(%)": 242.93, "그룹구분": "3. 초기 저마진 + 마진 개선"}];
+    const statsData = {"전체10종목": {"초기OPM(%)": {"r": -0.5811, "p": 0.0781, "rho": -0.5636, "sp_p": 0.0897, "slope": -6.0314, "intercept": 150.0194}, "OPM변화(%p)": {"r": 0.7459, "p": 0.0133, "rho": 0.6, "sp_p": 0.0667, "slope": 9.0349, "intercept": 113.2859}, "평균OPM_보조(%)": {"r": -0.261, "p": 0.4663, "rho": -0.103, "sp_p": 0.777, "slope": -7.5422, "intercept": 147.7569}}, "원수재보험8종목": {"초기OPM(%)": {"r": -0.4514, "p": 0.2616, "rho": -0.4762, "sp_p": 0.2329, "slope": -3.442, "intercept": 103.4181}, "OPM변화(%p)": {"r": 0.793, "p": 0.0189, "rho": 0.4762, "sp_p": 0.2329, "slope": 6.9079, "intercept": 90.7141}, "평균OPM_보조(%)": {"r": 0.1437, "p": 0.7342, "rho": 0.0714, "sp_p": 0.8665, "slope": 3.2724, "intercept": 35.6193}}};
+    const metaData = {"start_date": "2024-04-15", "end_date": "2026-09-02", "median_init_opm": 9.84, "adj_note": "자본 이벤트 탐지 및 주식수 비율 기반 수정주가 보정 내역: 인카금융서비스(211050): 2024-04-29 자본이벤트 탐지(주식수비율 4.9988, 보정계수 0.2000 적용)", "note": "보험업 특유의 4분기 결산 계절성을 완화하기 위해 확정 연간 실적(freq='Y', is_est=0)의 (영업이익 ÷ 매출액) × 100을 기본 기준으로 삼음. 평균OPM(%)은 T0 이후 발표된 FY2024~FY2025 확정치까지 일별 평균한 기술용 보조 지표이며, 신규 상장 종목인 서울보증보험(031210)은 2025년 3월 상장일 이후 동일 기준으로 산출함."};
+
+    document.getElementById("q1-adj-note").textContent = "* 수정주가 검증: " + metaData.adj_note;
+    document.getElementById("q1-note").textContent = "* 참고: " + metaData.note;
+
+    const stInit = statsData["전체10종목"]["초기OPM(%)"];
+    const stChg = statsData["전체10종목"]["OPM변화(%p)"];
+    document.getElementById("q1-conclusion").innerHTML =
+      `한 문장 결론: T<sub>0</sub> 시점에 알려진 초기 연간 영업이익률(주지표)과 이후 누적수익률은 음(-)의 상관(r=${stInit.r.toFixed(2)}, &rho;=${stInit.rho.toFixed(2)})을 보인 반면, 동일 기간 영업이익률 개선폭(&Delta;OPM)은 강한 양(+)의 동시기 상관(r=${stChg.r.toFixed(2)}, &rho;=${stChg.rho.toFixed(2)})을 나타내어 '원래 고마진이었던 종목(평균 +45.96%)'보다 '이익률이 개선된 종목(평균 +128.34%)'의 주가가 훨씬 크게 올랐습니다.`;
+
+    const tBody = document.querySelector("#q1-table tbody");
+    records.forEach(r => {
+      const tr = document.createElement("tr");
+      const rCls = r["누적수익률(%)"] >= 0 ? "pos" : "neg";
+      const cCls = r["OPM변화(%p)"] >= 0 ? "pos" : "neg";
+      tr.innerHTML = `
+        <td>${r["종목코드"]}</td>
+        <td><strong>${r["종목명"]}</strong></td>
+        <td>${r["유형"]}</td>
+        <td>${r["관측시작일"]}</td>
+        <td><strong>${r["초기OPM(%)"].toFixed(2)}%</strong></td>
+        <td>${r["최종OPM(%)"].toFixed(2)}%</td>
+        <td class="${cCls}">${r["OPM변화(%p)"] >= 0 ? "+" : ""}${r["OPM변화(%p)"].toFixed(2)}%p</td>
+        <td style="color:#64748b;">${r["평균OPM_보조(%)"].toFixed(2)}%</td>
+        <td class="${rCls}">${r["누적수익률(%)"] >= 0 ? "+" : ""}${r["누적수익률(%)"].toFixed(2)}%</td>
+      `;
+      tBody.appendChild(tr);
+    });
+
+    function median(arr) {
+      const s = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function updateQ1Charts(filterType, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+      const sub = filterType === "ALL" ? records : records.filter(d => d.유형 === filterType);
+      const statKey = filterType === "ALL" ? "전체10종목" : "원수재보험8종목";
+
+      drawScatter("chart-q1-level", sub, "초기OPM(%)", statsData[statKey]["초기OPM(%)"],
+        "(A) T0 초기 연간 영업이익률(%) [주지표] vs 누적수익률(%)", "T0 초기 확정 연간 영업이익률: 영업이익/매출액 (%)", "#dc2626");
+      drawScatter("chart-q1-change", sub, "OPM변화(%p)", statsData[statKey]["OPM변화(%p)"],
+        "(B) 동시기 영업이익률 변화폭(%p) vs 누적수익률(%)", "동시기 영업이익률 변화: 최종 - 초기 (%p)", "#059669");
+      drawHeatmap("chart-q1-heatmap", sub);
+    }
+
+    function drawHeatmap(divId, sub) {
+      const medInit = median(sub.map(d => d["초기OPM(%)"]));
+      const xLabels = ["동시기 이익률 하락·둔화 (ΔOPM ≤ 0%p)", "동시기 이익률 상승·개선 (ΔOPM > 0%p)"];
+      const yLabels = [`T0 초기 저마진 (< ${medInit.toFixed(2)}%)`, `T0 초기 고마진 (≥ ${medInit.toFixed(2)}%)`];
+
+      const cells = [
+        [sub.filter(d => d["초기OPM(%)"] < medInit && d["OPM변화(%p)"] <= 0),
+         sub.filter(d => d["초기OPM(%)"] < medInit && d["OPM변화(%p)"] > 0)],
+        [sub.filter(d => d["초기OPM(%)"] >= medInit && d["OPM변화(%p)"] <= 0),
+         sub.filter(d => d["초기OPM(%)"] >= medInit && d["OPM변화(%p)"] > 0)]
+      ];
+
+      const zVals = [];
+      const textMatrix = [];
+      const hoverMatrix = [];
+
+      for (let r = 0; r < 2; r++) {
+        const zRow = [], tRow = [], hRow = [];
+        for (let c = 0; c < 2; c++) {
+          const grp = cells[r][c];
+          if (grp.length === 0) {
+            zRow.push(null);
+            tRow.push("해당 종목 없음 (0개)");
+            hRow.push("해당 종목 없음");
+          } else {
+            const avgRet = grp.reduce((acc, x) => acc + x["누적수익률(%)"], 0) / grp.length;
+            const medRet = median(grp.map(x => x["누적수익률(%)"]));
+            const rawNames = grp.map(x => x["종목명"]); const names = rawNames.length > 3 ? rawNames.slice(0,3).join(", ") + "<br>" + rawNames.slice(3).join(", ") : rawNames.join(", ");
+            const sign = avgRet >= 0 ? "+" : "";
+            zRow.push(avgRet);
+            tRow.push(`<b>평균 ${sign}${avgRet.toFixed(1)}%</b> (중앙값 ${medRet >= 0 ? "+" : ""}${medRet.toFixed(1)}%)<br>[${grp.length}개] ${names}`);
+            hRow.push(`<b>${yLabels[r]} × ${xLabels[c]}</b><br>종목 수: ${grp.length}개 (${names})<br>평균 누적수익률: ${sign}${avgRet.toFixed(2)}%<br>중앙값 누적수익률: ${medRet >= 0 ? "+" : ""}${medRet.toFixed(2)}%`);
+          }
+        }
+        zVals.push(zRow);
+        textMatrix.push(tRow);
+        hoverMatrix.push(hRow);
+      }
+
+      const trace = {
+        x: xLabels,
+        y: yLabels,
+        z: zVals,
+        text: textMatrix,
+        hovertext: hoverMatrix,
+        hoverinfo: "text",
+        texttemplate: "%{text}",
+        textfont: { size: 13, color: "#0f172a" },
+        type: "heatmap",
+        colorscale: [
+          [0.0, "#dbeafe"],
+          [0.35, "#f8fafc"],
+          [0.7, "#fed7aa"],
+          [1.0, "#fca5a5"]
+        ],
+        showscale: true,
+        colorbar: { title: "평균 수익률(%)", ticksuffix: "%" },
+        xgap: 4,
+        ygap: 4
+      };
+
+      Plotly.newPlot(divId, [trace], {
+        title: { text: `2×2 매트릭스 히트맵: T0 초기 영업이익률(중앙값 ${medInit.toFixed(2)}% 기준) × 동시기 이익률 변화별 평균 누적수익률`, font: { size: 14 } },
+        xaxis: { side: "bottom", tickfont: { size: 12 } },
+        yaxis: { tickfont: { size: 12 } },
+        margin: { t: 55, r: 90, b: 55, l: 195 },
+        plot_bgcolor: "#e2e8f0",
+        paper_bgcolor: "#ffffff"
+      }, { responsive: true });
+    }
+
+    function drawScatter(divId, sub, xCol, stObj, titleTxt, xTitle, lineColor) {
+      const groups = ["원수·재보험", "GA(대리점)"];
+      const colors = {"원수·재보험": "#1d4ed8", "GA(대리점)": "#f59e0b"};
+      const symbols = {"원수·재보험": "circle", "GA(대리점)": "square"};
+      const traces = [];
+
+      groups.forEach(g => {
+        const gData = sub.filter(d => d.유형 === g);
+        if (gData.length === 0) return;
+        traces.push({
+          x: gData.map(d => d[xCol]),
+          y: gData.map(d => d["누적수익률(%)"]),
+          text: gData.map(d => d["종목명"]),
+          customdata: gData.map(d => [d["초기OPM(%)"], d["최종OPM(%)"], d["OPM변화(%p)"], d["평균OPM_보조(%)"]]),
+          mode: "markers+text",
+          textposition: "top center",
+          name: g,
+          marker: { size: 11, color: colors[g], symbol: symbols[g], line: { width: 1.2, color: "#0f172a" } },
+          hovertemplate: "<b>%{text}</b><br>" + xTitle + ": %{x:.2f}<br>누적수익률: %{y:.2f}%<br>초기→최종 OPM: %{customdata[0]:.2f}% → %{customdata[1]:.2f}%<br>(참고) 일별 평균 OPM: %{customdata[3]:.2f}%<extra></extra>"
+        });
+      });
+
+      const xs = sub.map(d => d[xCol]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      traces.push({
+        x: [minX, maxX],
+        y: [stObj.slope * minX + stObj.intercept, stObj.slope * maxX + stObj.intercept],
+        mode: "lines",
+        name: `회귀추세선 (r=${stObj.r.toFixed(2)}, ρ=${stObj.rho.toFixed(2)})`,
+        line: { dash: "dash", color: lineColor, width: 2 }
+      });
+
+      Plotly.newPlot(divId, traces, {
+        title: { text: titleTxt, font: { size: 14 } },
+        xaxis: { title: xTitle, zeroline: true, gridcolor: "#e2e8f0" },
+        yaxis: { title: "누적수익률 (%)", zeroline: true, gridcolor: "#e2e8f0" },
+        legend: { orientation: "h", y: -0.22 },
+        margin: { t: 45, r: 20, b: 85, l: 55 },
+        plot_bgcolor: "#ffffff",
+        paper_bgcolor: "#ffffff"
+      }, { responsive: true });
+    }
+
+    updateQ1Charts("ALL", null);
+  </script>
+</body>
+</html>
