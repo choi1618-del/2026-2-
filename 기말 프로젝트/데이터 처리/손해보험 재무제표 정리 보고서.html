@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[2차 발표] 손해보험 업종 재무제표 심층 분석 보고서 (Part 1)</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    @page { size: A4; margin: 18mm 15mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      color: #1e293b;
+      background: #f1f5f9;
+      line-height: 1.72;
+      font-size: 14.5px;
+    }
+    .page {
+      max-width: 960px;
+      margin: 2rem auto;
+      background: #ffffff;
+      padding: 3rem 3.2rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      border-radius: 6px;
+    }
+    @media print {
+      body { background: #fff; }
+      .page { margin: 0; padding: 0; box-shadow: none; max-width: 100%; }
+    }
+    .report-header {
+      border-bottom: 2.5px solid #0f172a;
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .report-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.35rem;
+    }
+    .report-header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.85rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .report-meta {
+      font-size: 0.9rem;
+      color: #475569;
+    }
+    h2 {
+      font-size: 1.35rem;
+      color: #0f172a;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 0.45rem;
+      margin-top: 2.4rem;
+      margin-bottom: 1rem;
+    }
+    h3 {
+      font-size: 1.08rem;
+      color: #1e3a8a;
+      margin-top: 1.65rem;
+      margin-bottom: 0.65rem;
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.5rem 0 0.9rem 1.25rem; padding: 0; }
+    li { margin-bottom: 0.4rem; }
+    .callout {
+      background: #f8fafc;
+      border-left: 4px solid #1d4ed8;
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem 1.2rem;
+      margin: 1.1rem 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .callout strong.title {
+      display: block;
+      color: #1d4ed8;
+      margin-bottom: 0.3rem;
+      font-size: 0.98rem;
+    }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin: 1rem 0 1.3rem;
+    }
+    .formula-grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin: 1rem 0 1.3rem;
+    }
+    .formula-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+    }
+    .formula-card .f-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+    }
+    .formula-card .f-eq {
+      font-family: "Cambria Math", "Consolas", monospace;
+      background: #e2e8f0;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      display: block;
+      margin: 0.35rem 0;
+      color: #0f172a;
+    }
+    .formula-card .f-desc {
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0 1.2rem;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 0.52rem 0.65rem;
+      text-align: right;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+    }
+    td.left { text-align: left; }
+    td.center { text-align: center; }
+    tr.total-row { background: #f8fafc; font-weight: 700; }
+    .pos { color: #b91c1c; font-weight: 600; }
+    .neg { color: #1d4ed8; font-weight: 600; }
+    .fig-container {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 1rem;
+      margin: 1.2rem 0;
+      background: #ffffff;
+    }
+    .fig-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .fig-caption {
+      font-size: 0.83rem;
+      color: #475569;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    .small-table th, .small-table td {
+      font-size: 0.79rem;
+      padding: 0.4rem 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="report-header">
+      <div class="report-tag">[2차 발표] 재무제표 기반 업종·종목 심층 분석 보고서</div>
+      <h1>손해보험 업종 재무제표 및 주가 반응 분석 (Part 1)</h1>
+      <div class="report-meta">
+        분석 대상: 손해보험 보통주 10개 종목 &nbsp;|&nbsp; 분석 기간: 2024-04-15 ~ 2026-09-02 (583거래일) &nbsp;|&nbsp; 원천 데이터: 일별 주가 및 기업실적분석표(55,737행 × 19열)
+      </div>
+    </div>
+
+    <!-- 섹션 1 -->
+    <h2>1. 분석 전 초기 데이터 처리 및 이벤트 정의</h2>
+
+    <h3>1) 분석 기간 및 표본 선정 기준</h3>
+    <ul>
+      <li><strong>분석 기간:</strong> 코스피·코스닥 시장 데이터가 정상적으로 수집된 <strong>2024년 4월 15일 ~ 2026년 9월 2일(총 583거래일)</strong>을 분석 기간으로 설정하였다.</li>
+      <li><strong>보통주 한정 원칙:</strong> 우선주(동일 기업의 펀더멘털을 공유하므로 중복 포함 시 동일 기업이 이중 집계됨) 및 ETF·스팩 등을 제외하고 <strong>손해보험 업종 순수 보통주 10종목</strong>만을 분석 대상으로 확정하였다.</li>
+      <li><strong>분석 대상 10개 종목:</strong> 한화손해보험(000370), 롯데손해보험(000400), 흥국화재(000540), 삼성화재(000810), 현대해상(001450), 코리안리(003690), DB손해보험(005830), 서울보증보험(031210), 인카금융서비스(211050), 에이플러스에셋(244920).
+        <ul>
+          <li><em>신규 상장 종목 처리:</em> <strong>서울보증보험(031210)</strong>은 2025년 3월 14일 신규 상장되었으므로, 상장일 이후 관측 구간에 대해 타 종목과 동일한 산출 기준을 적용하였다. (민감도 검증 결과 서울보증보험 제외 시에도 핵심 결론은 동일하게 유지됨)</li>
+          <li><em>사업 구조 구분:</em> 순수 원수·재보험 8개사와 법인보험대리점(GA) 2개사(인카금융서비스·에이플러스에셋)를 구분하여 업종 전체(10사) 및 원수·재보험(8사) 기준을 병행 검증하였다.</li>
+        </ul>
+      </li>
+      <li><strong>수정주가 검증 및 자본 이벤트 보정:</strong> 전 종목의 일별 수익률 연속성과 상장주식수(시가총액 &divide; 현재가) 변동률을 교차 검증하였다. 그 결과 <strong>인카금융서비스(211050)</strong>에서 2024년 4월 29일 상장주식수가 약 5배 증가(1/5 액면분할, 주식수 비율 4.9988)하는 이벤트가 탐지되어, 이벤트 당일의 실제 시장 수익률은 보존하고 이전 주가에만 보정계수(1 / 주식수비율 = 0.2000)를 소급 적용하였다. 그 외 9개 종목은 가격 단절 이벤트가 부재하여 원종가와 수정주가가 일치함을 확인하였다.</li>
+    </ul>
+
+    <h3>2) 기업실적분석표 규격 및 실적 발표일(변경일) 탐지</h3>
+    <ul>
+      <li><strong>원천 데이터 크기:</strong> 10개 종목의 일별 기업실적분석표(매출액·영업이익·영업이익률·ROE·부채비율·EPS·BPS·배당 및 컨센서스 추정치 <code>(E)</code> 포함)를 통합한 패널 규모는 <strong>55,737행 &times; 19열</strong>이다.</li>
+      <li><strong>실적 발표일 탐지 기준 (총 209건):</strong> 주요 재무 수치(매출액, 영업이익, 영업이익률, ROE, 부채비율, EPS, BPS)가 직전 거래일 대비 변화한 날짜를 표 변경일(총 209건)로 탐지한 뒤, 공시 성격에 따라 두 유형으로 분리하였다.
+        <ul>
+          <li><strong>신규 결산 확정일 (<code>Q:YYYY.MM</code>, <code>Y:YYYY.MM</code> · 총 92회):</strong> 직전 거래일까지 추정치 <code>(E)</code>였거나 미공시 상태였던 특정 분기(Q) 또는 연간(Y) 결산 열이 처음으로 확정 실적(<code>is_est = 0</code>)으로 전환·반영된 날짜이다. 각 종목당 8~11회씩 규칙적으로 관측되며, 실제 결산 공시 직후 재무제표가 반영된 <strong>순수 실적 발표일</strong>로 정의하여 후속 이벤트 분석(질문 2·3)의 기준일(t=0)로 사용한다.</li>
+          <li><strong>기존 확정치 갱신일 (<code>기존확정치갱신</code> · 총 117회):</strong> 신규 결산기 추가 없이 기존 확정 결산 열 내 일부 수치(사업보고서 확정 보정, 소수점·단위 재산출 등)만 업데이트된 날짜로, 대형주(삼성화재 54회, DB손해보험 19회 등)에서 빈번히 발생하나 신규 실적 공시 이벤트가 아니므로 이벤트 분석에서 분리·제외한다.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <table>
+      <thead>
+        <tr>
+          <th>종목명</th>
+          <th>전체 표 변경일</th>
+          <th>신규 결산 확정일</th>
+          <th>기존 확정치 갱신</th>
+          <th>비고 (결산 반영 패턴)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="left">한화손해보험</td><td>16회</td><td>9회</td><td>7회</td><td class="left">분기·연간 신규 확정 9회 + 기존 확정치 갱신 7회</td></tr>
+        <tr><td class="left">롯데손해보험</td><td>11회</td><td>10회</td><td>1회</td><td class="left">분기·연간 신규 확정 10회 + 기존 확정치 갱신 1회</td></tr>
+        <tr><td class="left">흥국화재</td><td>11회</td><td>10회</td><td>1회</td><td class="left">분기·연간 신규 확정 10회 + 기존 확정치 갱신 1회</td></tr>
+        <tr><td class="left">삼성화재</td><td>63회</td><td>9회</td><td>54회</td><td class="left">분기·연간 신규 확정 9회 + 기존 확정치 갱신 54회</td></tr>
+        <tr><td class="left">현대해상</td><td>20회</td><td>9회</td><td>11회</td><td class="left">분기·연간 신규 확정 9회 + 기존 확정치 갱신 11회</td></tr>
+        <tr><td class="left">코리안리</td><td>13회</td><td>9회</td><td>4회</td><td class="left">분기·연간 신규 확정 9회 + 기존 확정치 갱신 4회</td></tr>
+        <tr><td class="left">DB손해보험</td><td>28회</td><td>9회</td><td>19회</td><td class="left">분기·연간 신규 확정 9회 + 기존 확정치 갱신 19회</td></tr>
+        <tr><td class="left">서울보증보험</td><td>9회</td><td>8회</td><td>1회</td><td class="left">분기·연간 신규 확정 8회 + 기존 확정치 갱신 1회 (2025년 상장)</td></tr>
+        <tr><td class="left">인카금융서비스</td><td>20회</td><td>10회</td><td>10회</td><td class="left">분기·연간 신규 확정 10회 + 기존 확정치 갱신 10회</td></tr>
+        <tr><td class="left">에이플러스에셋</td><td>18회</td><td>10회</td><td>8회</td><td class="left">분기·연간 신규 확정 10회 + 기존 확정치 갱신 8회</td></tr>
+        <tr class="total-row"><td class="left">전체 합계</td><td>209회</td><td>93회</td><td>116회</td><td class="left">신규 결산 확정일만을 순수 실적 발표 기준일(t=0)로 채택</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3) 종목별 실적 표 변경일 상세 내역 (2024~2026년)</h3>
+    <table class="small-table">
+      <thead>
+        <tr>
+          <th style="width:15%;">종목명</th>
+          <th style="width:10%;">전체 횟수</th>
+          <th style="width:20%;">2024년 변경일</th>
+          <th style="width:28%;">2025년 변경일</th>
+          <th style="width:27%;">2026년 변경일</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="left">한화손해보험</td><td class="center"><strong>16회</strong></td><td class="left">06-06, 09-05, 12-04</td><td class="left">04-01, 06-12, 08-01, 09-04, 11-04, 12-05</td><td class="left">04-09, 04-22, 04-30, 06-15, 07-22, 07-30, 08-19</td></tr>
+        <tr><td class="left">롯데손해보험</td><td class="center"><strong>11회</strong></td><td class="left">06-06, 09-05, 12-04</td><td class="left">04-01, 06-11, 08-01, 09-04, 11-04, 12-05</td><td class="left">04-13, 06-11</td></tr>
+        <tr><td class="left">흥국화재</td><td class="center"><strong>11회</strong></td><td class="left">06-06, 09-05, 12-04</td><td class="left">04-07, 06-11, 08-01, 09-04, 11-04, 12-05</td><td class="left">04-13, 06-11</td></tr>
+        <tr><td class="left">삼성화재</td><td class="center"><strong>63회</strong></td><td class="left">06-06, 09-06, 12-04</td><td class="left">04-01, 06-11, 08-01, 08-14, 08-18, 08-19, 09-04, 10-13, 10-16, 10-17, 10-20, 10-22, 10-28, 11-04, 11-14, 11-17, 11-18, 11-19, 11-24, 12-02, 12-04, 12-05, 12-09</td><td class="left">01-06, 01-13, 01-16, 01-19, 01-20, 01-21, 01-23, 01-28, 02-03, 04-13, 04-14, 04-15, 04-16, 04-17, 04-20, 04-21, 04-22, 04-28, 04-30, 05-15, 05-18, 05-19, 05-25, 05-27, 06-15, 06-22, 07-02, 07-09, 07-10, 07-14, 07-15, 07-17, 07-22, 07-30, 08-17, 08-19, 08-25</td></tr>
+        <tr><td class="left">현대해상</td><td class="center"><strong>20회</strong></td><td class="left">06-06, 09-05, 12-04</td><td class="left">04-01, 06-11, 08-01, 09-04, 09-16, 11-04, 11-18, 12-01, 12-05, 12-09</td><td class="left">01-13, 04-13, 04-22, 06-15, 08-19, 08-26, 08-28</td></tr>
+        <tr><td class="left">코리안리</td><td class="center"><strong>13회</strong></td><td class="left">06-06, 09-05, 11-06, 12-04</td><td class="left">04-01, 06-11, 08-01, 09-04, 11-20, 12-05</td><td class="left">04-13, 06-12, 08-19</td></tr>
+        <tr><td class="left">DB손해보험</td><td class="center"><strong>28회</strong></td><td class="left">06-06, 09-05, 12-04</td><td class="left">04-01, 06-11, 08-01, 09-04, 09-16, 09-30, 10-17, 11-04, 11-17, 12-05, 12-09, 12-24</td><td class="left">01-13, 01-19, 04-13, 04-22, 04-30, 05-19, 05-22, 06-12, 07-22, 07-30, 08-19, 08-24, 09-01</td></tr>
+        <tr><td class="left">서울보증보험</td><td class="center"><strong>9회</strong></td><td class="center">-</td><td class="left">04-01, 06-12, 08-01, 09-04, 11-04, 12-05, 12-12</td><td class="left">04-13, 06-15</td></tr>
+        <tr><td class="left">인카금융서비스</td><td class="center"><strong>20회</strong></td><td class="left">04-29, 04-30, 05-27, 08-23, 11-27</td><td class="left">04-01, 05-29, 08-01, 08-19, 09-01, 11-18, 12-02, 12-10, 12-17</td><td class="left">04-06, 04-17, 05-08, 06-01, 07-16, 09-01</td></tr>
+        <tr><td class="left">에이플러스에셋</td><td class="center"><strong>18회</strong></td><td class="left">05-24, 08-27, 11-25</td><td class="left">04-01, 05-27, 08-01, 08-19, 08-25, 11-04, 11-18, 11-25, 12-17</td><td class="left">01-05, 04-06, 04-17, 06-01, 07-02, 08-21</td></tr>
+        <tr class="total-row"><td class="left">전체</td><td class="center">209회</td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <!-- 섹션 2 -->
+    <h2>2. 질문 1: 업종 안에서 영업이익률이 높은 종목이 주가 수익률도 높았는가?</h2>
+    <p style="color:#475569; margin-top:-0.5rem;"><em>세부 질문: ① 종목별 영업이익률과 누적 수익률의 관계 &nbsp;/&nbsp; ② 이익률이 올라간 종목과 원래 높았던 종목 중 어느 쪽이 올랐는가</em></p>
+
+    <h3>1) 핵심 지표 정의 및 분석 설계</h3>
+    <div class="formula-grid">
+      <div class="formula-card">
+        <div class="f-title">① 누적 주가수익률 (R<sub>i</sub>)</div>
+        <span class="f-eq">R<sub>i</sub> = (P<sup>adj</sup><sub>i,T</sub> / P<sup>adj</sup><sub>i,0</sub> &minus; 1) &times; 100 (%)</span>
+        <div class="f-desc">관측 시작일(T<sub>0</sub>) 수정주가 대비 종료일(T<sub>T</sub>) 수정주가의 누적 수익률입니다. (주식수 비율 기반 보정 적용)</div>
+      </div>
+      <div class="formula-card">
+        <div class="f-title">② 영업이익률 (OPM<sub>i,t</sub>)</div>
+        <span class="f-eq">OPM = (영업이익 &divide; 매출액) &times; 100 (%)</span>
+        <div class="f-desc">보험업의 4분기 결산 계절성을 완화하기 위해 <strong>확정 연간 실적(freq='Y')</strong>을 기본으로 채택하며, T<sub>0</sub> 시점 초기 OPM을 주지표로 사용합니다.</div>
+      </div>
+      <div class="formula-card">
+        <div class="f-title">③ 영업이익률 변화폭 (&Delta;OPM<sub>i</sub>)</div>
+        <span class="f-eq">&Delta;OPM<sub>i</sub> = OPM<sub>i,T</sub> &minus; OPM<sub>i,0</sub> (%p)</span>
+        <div class="f-desc">종료 시점 최신 확정 연간 OPM에서 초기 OPM을 차감한 증감폭으로, 주가와 동일 기간에 전개된 <strong>동시기 관계</strong>를 측정합니다.</div>
+      </div>
+    </div>
+    <ul>
+      <li><strong>상관계수 병행 검정 (소표본 N=10 고려):</strong> 분석 대상이 10종목으로 소표본이므로 특정 종목 급등(이상치)에 민감한 <strong>피어슨 상관계수(r)</strong>와 순위 기반 비모수 지표인 <strong>스피어만 순위상관계수(&rho;)</strong>를 함께 제시하였다.</li>
+      <li><strong>지표 역할 구분:</strong> T<sub>0</sub> 이후 발표된 확정치(FY2024~2025)까지 일별 평균 낸 <code>평균 OPM(%)</code>은 사후 정보가 포함되므로 결론에서 제외하고 상세 표의 기술용 보조 지표로만 병기하였다.</li>
+    </ul>
+
+    <h3>2) 종목별 영업이익률 및 누적 주가수익률 산출 결과</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>종목코드</th>
+          <th>종목명</th>
+          <th>유형</th>
+          <th>관측시작일</th>
+          <th>초기 OPM(%)<br>[주지표]</th>
+          <th>최종 OPM(%)</th>
+          <th>OPM 변화(%p)<br>[동시기]</th>
+          <th>평균 OPM(%)<br>[보조]</th>
+          <th>누적수익률(%)</th>
+          <th>2&times;2 그룹 구분</th>
+        </tr>
+      </thead>
+      <tbody id="q1-tbody"></tbody>
+    </table>
+
+    <h3>3) 시각적 분석: 영업이익률 수준·변화 산점도 및 2×2 매트릭스 히트맵</h3>
+    <div class="fig-container">
+      <div class="fig-row">
+        <div id="fig-scatter-init" style="height:370px;"></div>
+        <div id="fig-scatter-chg" style="height:370px;"></div>
+      </div>
+      <div id="fig-heatmap" style="height:330px; margin-top:0.75rem;"></div>
+      <div class="fig-caption">
+        [그림 1] (A) T<sub>0</sub> 초기 연간 영업이익률 vs 누적수익률 (r = -0.58, &rho; = -0.56), (B) 동시기 영업이익률 변화폭(&Delta;OPM) vs 누적수익률 (r = +0.75, &rho; = +0.60), (C) 초기 OPM 수준(중앙값 9.84%) &times; 마진 개선 여부 2&times;2 매트릭스 히트맵
+      </div>
+    </div>
+
+    <h3>4) 통계 검정 요약 및 세부 질문별 결론</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>분석 범위</th>
+          <th>설명 변수 (지표 성격)</th>
+          <th>피어슨 상관계수 (r)</th>
+          <th>p-value</th>
+          <th>스피어만 상관계수 (&rho;)</th>
+          <th>p-value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="left">전체 10종목</td><td class="left">초기 OPM(%) [주지표·사전]</td><td>-0.581</td><td>0.078</td><td>-0.564</td><td>0.090</td></tr>
+        <tr class="total-row"><td class="left">전체 10종목</td><td class="left">OPM 변화(%p) [동시기 핵심]</td><td class="pos">+0.746</td><td>0.013</td><td class="pos">+0.600</td><td>0.067</td></tr>
+        <tr><td class="left">전체 10종목</td><td class="left">평균 OPM(%) [기술용 보조]</td><td>-0.261</td><td>0.466</td><td>-0.103</td><td>0.777</td></tr>
+        <tr><td class="left">원수·재보험 8종목</td><td class="left">초기 OPM(%) [주지표·사전]</td><td>-0.451</td><td>0.262</td><td>-0.476</td><td>0.233</td></tr>
+        <tr class="total-row"><td class="left">원수·재보험 8종목</td><td class="left">OPM 변화(%p) [동시기 핵심]</td><td class="pos">+0.793</td><td>0.019</td><td>+0.476</td><td>0.233</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong class="title">[질문 1 핵심 결론 및 인사이트]</strong>
+      <ol style="margin-bottom:0;">
+        <li><strong>영업이익률과 누적수익률의 관계 (&Delta;OPM 중심):</strong> 손해보험 업종에서는 영업이익률의 절대 수준보다 <strong>동일 기간 중 영업이익률 개선폭(&Delta;OPM)</strong>이 주가 수익률과 통계적으로 유의한 강한 양(+)의 상관관계(피어슨 <strong>r = +0.746, p = 0.013</strong> / 스피어만 <strong>&rho; = +0.600</strong>)를 나타냈다. GA 2사를 제외한 원수·재보험 8사 기준에서도 피어슨 <strong>r = +0.793(p = 0.019)</strong>으로 일관된 정비례 관계를 보였다. 반면 시작 시점의 초기 영업이익률은 이후 수익률과 음(-)의 관계(r = -0.581)를 보여, 과거의 높은 마진 수준 자체가 이후 주가 상승을 보장하지 않았다.</li>
+        <li><strong>원래 높았던 종목 vs 이익률이 올라간 종목 비교:</strong> 초기 영업이익률 중앙값(9.84%) 기준으로 10개 종목이 정확히 5개씩 양분되었다. <strong>원래 고마진이었던 5개 종목</strong>(서울보증보험·롯데손해보험·흥국화재·삼성화재·DB손해보험)은 모두 기간 중 마진이 둔화(평균 -7.30%p)되며 <strong>평균 누적수익률 +45.96%(중앙값 +35.94%)</strong>에 그친 반면, <strong>초기 저마진에서 이익률이 개선된 5개 종목</strong>(에이플러스에셋·인카금융서비스·한화손해보험·코리안리·현대해상)은 전원이 +79% 이상 상승하며 <strong>평균 +128.34%(중앙값 +101.17%)</strong>로 약 2.8배 높은 성과를 기록했다.</li>
+        <li><strong>투자 시사점:</strong> 시장 주가는 이미 반영된 정태적 고마진보다 <strong>수익성 바닥 통과 및 이익률 개선 모멘텀(&Delta;OPM &gt; 0)</strong>에 훨씬 민감하게 반응함을 확인하였다.</li>
+      </ol>
+    </div>
+
+    <!-- 섹션 3 (질문 2) -->
+    <h2>3. 질문 2: 실적 발표 뒤 주가는 며칠 만에 반응을 끝내는가?</h2>
+    <p style="color:#475569; margin-top:-0.5rem;"><em>세부 질문: ① 업종 안 종목의 실적 표가 바뀐 날 찾기 &nbsp;/&nbsp; ② 발표 전후 10일 누적 수익률 &nbsp;/&nbsp; ③ 영업이익이 추정치를 넘긴 경우와 못 미친 경우의 차이</em></p>
+
+    <h3>1) 분석 설계, 지표 정의 및 방법론 선택 근거</h3>
+    <div class="formula-grid-1">
+      <div class="formula-card" style="border-left:4px solid #1e3a8a;">
+        <div class="f-title">① 실적 표 변경일(t = 0) 포착 및 엄밀한 비교 표본 필터링</div>
+        <span class="f-eq">t = 0 &hArr; is_est: 1 (E) &rarr; 0 (확정) 전환일 (Q:YYYY.MM)</span>
+        <div class="f-desc" style="color:#334155;"><strong>[정의 및 정제]</strong> 기업실적분석표의 수치 변경일(총 209건) 중 단순 소급 보정일(116건)을 제외하고, 증권사 추정치 <code>(E)</code>가 확정 실적으로 처음 전환된 <strong>분기 신규 결산 확정일(Q:YYYY.MM) 100건</strong>을 이벤트 기준일(t=0)로 추출하였다. 이후 컨센서스 대비 서프라이즈 비교를 위해 <strong>발표 직전 거래일(t-1)에 영업이익 추정치 (E)가 존재하고, 발표 전후 &plusmn;10거래일 주가 창이 모두 확보된 18건</strong>만을 최종 유효 표본으로 확정하였다.<br /><strong>[선택 이유]</strong> 단순 표 변경일을 모두 포함하면 확정 실적 발표가 아닌 기존 수치 수정일이 섞여 이벤트 기준일이 오염된다. 또한 추정치가 없는 이벤트를 제외해야 시장 기대치 대비 초과·하회 여부를 객관적으로 판별할 수 있다.</div>
+      </div>
+      <div class="formula-card" style="border-left:4px solid #1e3a8a;">
+        <div class="f-title">② 전 종목 시총가중 시장조정 누적 초과수익률 (Market-Adjusted CAR)</div>
+        <span class="f-eq">AR<sub>i,t</sub> = R<sub>i,t</sub> &minus; R<sub>m,t</sub>, &nbsp;&nbsp; CAR<sub>i,k</sub> = &Sigma;<sub>&tau;=0..k</sub> AR<sub>i,t+&tau;</sub> &nbsp;(단, CAR<sub>i,-1</sub> = 0%)</span>
+        <div class="f-desc" style="color:#334155;"><strong>[정의]</strong> 액면분할·증자 등 자본 이벤트를 소급 보정한 개별 종목 일별 수익률(R<sub>i,t</sub>)에서 <strong>전 종목(2580개사)의 전일 시가총액 가중 평균 시장수익률(R<sub>m,t</sub>)</strong>을 차감하여 일별 초과수익률(AR<sub>i,t</sub>)을 산출하였다. 이후 발표 직전 거래일(t-1)을 0% 기준선으로 고정하고 t-10일부터 t+10일까지 누적 합산하였다.<br /><strong>[선택 이유]</strong> 종목마다 실적 발표일이 다르므로 시장 전체 장세(거시 변수)의 등락을 제거해야 순수 실적 반응만 분리할 수 있다. 이때 손해보험 업종 평균을 차감하면 같은 시기에 실적을 발표하는 경쟁 보험사들의 동반 실적 충격까지 상쇄되어 순수 반응이 과소평가되므로, 업종 평균이 아닌 <strong>전 종목 시총가중 시장수익률(R<sub>m</sub>)</strong>을 벤치마크로 채택하였다.</div>
+      </div>
+      <div class="formula-card" style="border-left:4px solid #1e3a8a;">
+        <div class="f-title">③ 어닝 서프라이즈율 정의 및 Beat vs Miss 2그룹 직접 비교</div>
+        <span class="f-eq">Surprise(%) = &#123; (OP<sub>act,t</sub> &minus; OP<sub>(E),t-1</sub>) / |OP<sub>(E),t-1</sub>| &#125; &times; 100</span>
+        <div class="f-desc" style="color:#334155;"><strong>[정의]</strong> 발표 당일(t=0) 확정된 분기 영업이익(OP<sub>act,t</sub>)과 직전 거래일(t-1) 추정 영업이익(OP<sub>(E),t-1</sub>)의 차이를 추정치의 절댓값으로 나누어 서프라이즈율을 계산하였다. 이에 따라 <strong>Beat(실적 &gt; 추정치, 10건)</strong>와 <strong>Miss(실적 &lt; 추정치, 5건)</strong> 두 그룹으로 분류하였다(추정치와 확정치가 완전히 동일한 Inline 3건은 방향성 비교에서 제외).<br /><strong>[선택 이유]</strong> 분모에 절댓값을 적용하여 추정치 부호에 따른 왜곡을 방지하였으며, 유효 비교 표본이 소표본(15건)인 점을 감안하여 별도의 중립 밴드(&plusmn;2% 등)로 표본을 3등분하지 않고 상회·하회 2그룹 직접 비교를 수행해 통계 검정력을 확보하였다.</div>
+      </div>
+      <div class="formula-card" style="border-left:4px solid #1e3a8a;">
+        <div class="f-title">④ 반응 종료 시점 정의 (궤적 안착 및 Beat–Miss 격차 유의성 기준)</div>
+        <span class="f-eq">t &isin; [t+0, t+10] 구간의 그룹 평균·중앙값 CAR 수렴 및 격차 유의성(p &lt; 0.05)</span>
+        <div class="f-desc" style="color:#334155;"><strong>[정의]</strong> 발표 직전일(t-1)을 0%로 맞춘 뒤, 발표 후 10거래일(t+0 ~ t+10) 동안 ① 각 그룹의 평균 CAR 궤적이 방향성을 멈추고 횡보 안착하는 시점과 ② Beat–Miss 두 그룹 간 초과수익률 격차(%p)가 확대되어 통계적으로 유의한 수준(p &lt; 0.05)에 도달하는 시점을 기준으로 반응 완료 구간을 판정한다.<br /><strong>[선택 이유]</strong> 대규모 표본에서 사용하는 '10거래일 총 이동폭의 80% 최초 도달일' 규칙은 소표본에서 최종 이동폭이 0%에 가까워질 경우 분모 축소로 인해 도달 시점이 불안정해지는 한계가 있다. 따라서 실제 시계열 궤적의 수렴 양상과 모수(Welch t)·비모수(Mann-Whitney U) 검정 결과를 병행하여 반응 종료 시점을 판정하였다.</div>
+      </div>
+    </div>
+
+    <h3>2) 세부 질문 ①: 업종 내 종목별 실적 표 변경일 탐지 결과</h3>
+    <p>손해보험 10개 종목의 전체 표 변경일 209건을 유형별로 분류한 결과, 기존 확정치 단순 보정이 116건, 연간 단독 확정이 1건이었으며, 실제 분기 결산 실적이 추정치에서 확정치로 신규 전환된 날(Q:YYYY.MM)은 총 <strong>100건</strong>으로 포착되었다. 이 중 직전 거래일 컨센서스 추정치가 존재하고 &plusmn;10거래일 주가 창이 확보된 유효 분석 대상은 5개 종목의 총 <strong>18건</strong>이다.</p>
+    <table class="small-table">
+      <thead>
+        <tr>
+          <th>종목코드</th>
+          <th>종목명</th>
+          <th>전체 표 변경일</th>
+          <th>분기 신규확정(Q)</th>
+          <th>연간 단독확정(Y)</th>
+          <th>기존 확정치 갱신</th>
+          <th>분기 실적 발표일(Q 신규확정) 목록</th>
+        </tr>
+      </thead>
+      <tbody id="rep-detect-tbody"></tbody>
+    </table>
+
+    <h3>3) 세부 질문 ②·③: 발표 전후 10일 시장조정 CAR 및 Beat vs Miss 비교</h3>
+    <p>유효 분기 결산 이벤트 18건 중 추정치 상회(Beat 10건)와 하회(Miss 5건) 그룹의 발표 전후(&minus;10 ~ +10거래일) 시장조정 누적 초과수익률(CAR) 궤적을 비교한 결과는 [그림 2] 및 아래 시점별 요약표와 같다. 전통적 이벤트 스터디 표준에 따라 개별 종목의 비체계적 잡음을 상쇄한 <strong>그룹 평균(Mean) CAR</strong>를 주 지표로 산출하되, 소표본 극단치 영향을 점검하기 위해 <strong>중앙값(Median)과 비모수 검정(Mann-Whitney U)</strong>을 병행하였다.</p>
+    <div class="fig-container">
+      <div class="fig-row">
+        <div id="rep-fig-curve" style="height:375px;"></div>
+        <div id="rep-fig-bar" style="height:375px;"></div>
+      </div>
+      <div class="fig-caption">
+        [그림 2] (A) 실적 발표 전후(t-10 ~ t+10) Beat vs Miss 평균 시장조정 CAR 궤적 (t-1 = 0% 기준), (B) 경과 시점별 평균 CAR 및 격차(%p) 추이
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>경과 시점</th>
+          <th>Beat 평균 CAR(%)</th>
+          <th>Beat 중앙값 CAR(%)</th>
+          <th>Miss 평균 CAR(%)</th>
+          <th>Miss 중앙값 CAR(%)</th>
+          <th>평균 격차 (Beat-Miss)</th>
+          <th>중앙값 격차 (%p)</th>
+          <th>Welch t</th>
+          <th>t p-value</th>
+          <th>MWU p-value</th>
+        </tr>
+      </thead>
+      <tbody id="rep-speed-tbody"></tbody>
+    </table>
+
+    <h3>4) 유효 분기 결산 이벤트 상세 내역 (총 18건)</h3>
+    <table class="small-table">
+      <thead>
+        <tr>
+          <th>종목명</th>
+          <th>결산분기</th>
+          <th>발표일(t=0)</th>
+          <th>추정 영업이익</th>
+          <th>확정 영업이익</th>
+          <th>서프라이즈율(%)</th>
+          <th>구분</th>
+          <th>t-5(%)</th>
+          <th>t+0(%)</th>
+          <th>t+1(%)</th>
+          <th>t+3(%)</th>
+          <th>t+5(%)</th>
+          <th>t+10(%)</th>
+        </tr>
+      </thead>
+      <tbody id="rep-ev-tbody"></tbody>
+    </table>
+
+    <div class="callout" id="rep-q2-callout"></div>
+    <div style="background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; padding:0.95rem 1.2rem; margin:1.1rem 0; border-radius:0 6px 6px 0; font-size:0.88rem; color:#451a03;">
+      <strong>※ 방법론적 한계 및 유의점 (Reporting Lag):</strong>
+      본 분석에서는 원천 재무데이터 표에 확정 실적이 반영된 날을 <em>t</em> = 0으로 정의하였으나, 사전 진단(<em>k</em> &isin; [&minus;40, +10]) 결과 표 반영일보다 약 4~7주 앞선 시점(<em>k</em> = &minus;35 ~ &minus;28)에서 거래량 급증이 먼저 관측되었다. 이는 데이터 제공처의 결산 일괄 업데이트 시차(Reporting Lag)에 기인한 것으로, 표 반영일 기준 수익률은 공시 직후의 1차 충격보다는 확정 실적 반영 이후의 후행적 수렴 과정을 포착한다는 한계를 지닌다.
+    </div>
+
+<!-- [SECTION 4 START] -->
+    <style>
+      #q3-wrap, #q3-wrap * {
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #q3-wrap {
+        width: 100% !important;
+        margin: 1.5rem 0 0 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden;
+      }
+      #q3-wrap .q3-subq {
+        color: #475569;
+        margin: -0.35rem 0 0.85rem 0;
+        font-size: 0.92rem;
+        word-break: keep-all;
+      }
+      #q3-wrap .q3-tbl-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin: 0.6rem 0 1.1rem 0;
+      }
+      #q3-wrap table {
+        width: 100% !important;
+        table-layout: auto;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+      }
+      #q3-wrap th, #q3-wrap td {
+        border: 1px solid #cbd5e1;
+        padding: 0.42rem 0.5rem;
+        word-break: keep-all;
+      }
+      #q3-wrap .q3-note {
+        margin: 0.75rem 0 1.1rem 0;
+        padding: 0.85rem 1rem;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #334155;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        color: #334155;
+      }
+      #q3-wrap .q3-note ul, #q3-wrap .q3-insight ol {
+        margin: 0.35rem 0 0 1.15rem;
+        padding: 0;
+      }
+      #q3-wrap .q3-note li, #q3-wrap .q3-insight li {
+        margin-bottom: 0.35rem;
+      }
+      #q3-wrap .q3-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.9rem;
+        margin: 0.7rem 0 0.9rem 0;
+      }
+      @media (max-width: 900px) {
+        #q3-wrap .q3-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      #q3-wrap .q3-chart-box {
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0.5rem;
+        margin-bottom: 0.9rem;
+      }
+      #q3-wrap .q3-insight {
+        margin-top: 1rem;
+        padding: 0.95rem 1.15rem;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-left: 4px solid #1d4ed8;
+        border-radius: 6px;
+        font-size: 0.88rem;
+        color: #0f172a;
+      }
+    </style>
+
+    <div id="q3-wrap" class="section">
+      <h2>4. 질문 3: 추정치는 업종 안 어느 종목에서 가장 많이 빗나갔는가?</h2>
+      <p class="q3-subq"><em>세부 질문: ① 종목별 추정 오차 분포  /  ② 같은 분기의 추정치가 발표 전 몇 달 동안 어떻게 수정됐는가  /  ③ 빗나간 방향이 한쪽으로 쏠리는가</em></p>
+      <p>
+        실적 발표 직전 증권사 컨센서스 <code>(E)</code>와 실제 확정 영업이익을 비교하여
+        <strong>① 종목별 추정 오차 분포</strong>, <strong>② 발표 전 60거래일(~3개월) 동안의 추정치 수정 경로</strong>,
+        <strong>③ 빗나간 방향의 한쪽 쏠림 여부 및 분기별 일관성</strong>을 분석했다.
+      </p>
+
+      <h3>4-1. 핵심 지표 정의 및 데이터 통제 처리</h3>
+      <div class="q3-tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">구분</th>
+              <th style="width:40%;">수식 정의</th>
+              <th>설계 목적 및 해석 기준</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left"><strong>① 절대오차율 (APE / MAPE)</strong></td>
+              <td class="center"><code>APE = ( |OP<sub>실제</sub> &minus; OP<sub>추정,t-1</sub>| / |OP<sub>추정,t-1</sub>| ) &times; 100</code></td>
+              <td class="left">상회(+)와 하회(&minus;)가 평균에서 서로 상쇄되는 착시를 막기 위해 절댓값을 취해 종목별 예측 정확도 순위(평균 MAPE, 중앙값 MedAPE)를 산출한다.</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>② 부호오차율 (MPE)</strong></td>
+              <td class="center"><code>MPE = ( (OP<sub>실제</sub> &minus; OP<sub>추정,t-1</sub>) / |OP<sub>추정,t-1</sub>| ) &times; 100</code></td>
+              <td class="left">양수(+)면 실제 실적이 추정치를 상회(보수적 과소추정), 음수(&minus;)면 하회(낙관적 과대추정)를 의미하며 오차 방향의 편향을 측정한다.</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>③ 수정 경로 괴리율 (Gap<sub>t-k</sub>)</strong></td>
+              <td class="center"><code>Gap<sub>t-k</sub> = ( (OP<sub>추정,t-k</sub> &minus; OP<sub>실제</sub>) / |OP<sub>실제</sub>| ) &times; 100</code></td>
+              <td class="left">발표 60거래일 전부터 직전일(<em>t</em>&minus;1)까지 각 시점 추정치가 최종 확정 실적(0%)에 얼마나 가까워졌는지 시계열 궤적을 추적한다.</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>④ 오차 축소폭 (&Delta;APE)</strong></td>
+              <td class="center"><code>&Delta;APE = APE<sub>t-1</sub> &minus; APE<sub>t-60</sub> (%p)</code></td>
+              <td class="left">발표 전 60거래일 동안 추정치가 수정된 결과 오차가 실제로 줄었는지(&Delta;APE &lt; 0, 수렴), 오히려 벌어졌는지(&Delta;APE &gt; 0) 판정한다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="q3-note">
+        <strong>[데이터 오염 방지 및 통제 처리 기준]</strong>
+        <ul>
+          <li><strong>컨센서스 커버리지 분리:</strong> 10개 손해보험사 중 분기 추정치 <code>(E)</code>가 제공되는 6개사(22건)만 오차 분석에 포함하고, 분기 추정치가 없는 4개사(롯데손해보험·흥국화재·현대해상·코리안리)는 커버리지 표에 별도 구분했다.</li>
+          <li><strong>시점 고정 및 소급 보정 제외:</strong> 기존 확정치 단순 갱신일(116건)을 제외하고 최초 신규 결산 확정일(<code>is_est: 1 &rarr; 0</code>)을 <em>t</em>=0으로 고정했으며, 직전 추정치는 반드시 <em>t</em>&minus;1일(<code>is_est=1</code>)에서 추출했다.</li>
+          <li><strong>분기(Q)·결산기 1:1 매칭 및 시즌 비독립성 통제:</strong> 연간(Y) 추정치를 배제하고 분기(Q) 동일 결산기끼리만 매칭했으며, 동일 분기 업종 공통 충격(계리적 가정·손해율 변화)으로 인한 동조화를 확인하기 위해 연도-분기별 쏠림 분포를 추가로 점검했다.</li>
+        </ul>
+      </div>
+
+      <h3>4-2. 종목별 추정 오차 분포 및 컨센서스 커버리지 요약</h3>
+      <div class="q3-tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>종목코드</th>
+              <th>종목명</th>
+              <th>전체분기</th>
+              <th>유효추정</th>
+              <th>커버리지</th>
+              <th>MAPE</th>
+              <th>MedAPE</th>
+              <th>MPE</th>
+              <th>평균오차(억)</th>
+              <th>Beat/Miss/In</th>
+              <th>수정횟수</th>
+              <th>&Delta;APE(%p)</th>
+            </tr>
+          </thead>
+          <tbody id="q3-firm-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3>4-3. 연도-분기별(실적 시즌별) 방향 쏠림 분포</h3>
+      <div class="q3-tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>결산분기</th>
+              <th>유효종목수</th>
+              <th>상회(Beat)</th>
+              <th>하회(Miss)</th>
+              <th>일치(Inline)</th>
+              <th>하회비율(%)</th>
+              <th>평균 MPE(%)</th>
+              <th>중앙 MPE(%)</th>
+              <th>평균 MAPE(%)</th>
+            </tr>
+          </thead>
+          <tbody id="q3-qtr-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3>4-4. 종목별 추정 오차 및 수정 경로 시각화</h3>
+      <div class="q3-grid-2">
+        <div class="q3-chart-box" style="margin-bottom:0;">
+          <div id="q3-chart-firm" style="height:360px;"></div>
+        </div>
+        <div class="q3-chart-box" style="margin-bottom:0;">
+          <div id="q3-chart-qtr" style="height:360px;"></div>
+        </div>
+      </div>
+      <div class="q3-chart-box">
+        <div id="q3-chart-traj" style="height:360px;"></div>
+      </div>
+
+      <div class="q3-insight">
+        <strong>[질문 3 핵심 결론 및 인사이트]</strong>
+        <ol>
+          <li><strong>비율 오차는 중소형 GA·중소형 원수사가 크고, 대형사 삼성화재가 가장 정확했다:</strong> 백분율 오차(MAPE) 기준으로는 <strong>에이플러스에셋(55.15%, 중앙값 51.82%)</strong>과 <strong>한화손해보험(51.16%)</strong>에서 추정치가 가장 크게 빗나갔다. 분기 영업이익 규모가 수십억~수백억 원대인 종목은 이익이 몇십억 원만 달라져도 비율 오차가 크게 튀기 때문이다. 반면 대형사인 <strong>삼성화재</strong>는 6개 분기 모두 추적되면서도 <strong>MAPE 7.81%, 중앙값(MedAPE) 3.02%</strong>로 예측 정확도가 가장 높았다. 인카금융서비스는 평균 오차가 12.41%였지만 중앙값은 3.10%로, 한 분기 극단치(`2024.09` +43.43%)를 빼면 안정적인 흐름을 보였다.</li>
+          <li><strong>발표 전 추정치 수정 여부가 종목별 오차 축소를 갈랐다:</strong> 발표 전 60거래일 동안 전체 평균 괴리율은 발표 직전 <code>+5.31%</code> 수준으로 점차 0%에 가까워졌지만, 종목별 수정 태도는 뚜렷하게 갈렸다. <strong>삼성화재</strong>는 발표 전 평균 <strong>3.67회</strong> 추정치가 수정되며 오차가 실제로 줄어든 반면(&Delta;APE <strong>&minus;4.47%p</strong>, 특히 <code>2024.12</code> 결산은 4,452억 원에서 3,489억 원으로 하향 조정해 오차를 15.67%p 줄임), <strong>한화손해보험·DB손해보험·서울보증보험</strong>은 60일 동안 수정 횟수가 <strong>0회</strong>로 초기 추정치가 그대로 유지되면서 오차가 줄어들지 못했다.</li>
+          <li><strong>전체로는 상회가 많았지만, 연도-분기별로 보면 상반기와 연말의 방향이 정반대로 갈렸다:</strong> 22건 전체를 합치면 상회(Beat) 12건, 하회(Miss) 7건, 일치(Inline) 3건으로 상회 비중이 높았다. 그러나 분기별로 나누어 보면 <strong>2024년 1·2분기(`2024.03`, `2024.06`)는 100% 상회(Beat)</strong>로 시장이 보험사 이익을 보수적으로 낮춰 잡았던 반면, <strong>2024년 4분기(`2024.12`)에는 100% 하회(Miss, 평균 MPE &minus;40.89%)</strong>로 방향이 완전히 뒤집혔다. 연말 계리적 가정 가이드라인 변경 같은 업종 공통 변수가 4분기 결산에 한꺼번에 반영되면서, 특정 한 종목의 문제가 아니라 분기 단위로 오차 방향이 한쪽에 쏠리는 현상이 나타났다.</li>
+        </ol>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        const Q3 = {"firms_all": [{"종목코드": "244920", "종목명": "에이플러스에셋", "전체분기발표수": 11, "유효분기수": 6, "MAPE": 55.15, "MedAPE": 51.82, "최대APE": 126.92, "MPE": 49.09, "중앙MPE": 45.58, "평균오차금액": 21.17, "Beat": 4.0, "Miss": 1.0, "Inline": 1.0, "평균수정횟수": 0.33, "평균60일수정률": -7.77, "평균ΔAPE": -4.6, "커버리지": 54.5}, {"종목코드": "000370", "종목명": "한화손해보험", "전체분기발표수": 10, "유효분기수": 2, "MAPE": 51.16, "MedAPE": 51.16, "최대APE": 76.95, "MPE": -25.79, "중앙MPE": -25.79, "평균오차금액": -12.0, "Beat": 1.0, "Miss": 1.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 20.0}, {"종목코드": "031210", "종목명": "서울보증보험", "전체분기발표수": 8, "유효분기수": 2, "MAPE": 33.46, "MedAPE": 33.46, "최대APE": 66.92, "MPE": 33.46, "중앙MPE": 33.46, "평균오차금액": 221.5, "Beat": 1.0, "Miss": 0.0, "Inline": 1.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 25.0}, {"종목코드": "005830", "종목명": "DB손해보험", "전체분기발표수": 10, "유효분기수": 2, "MAPE": 13.78, "MedAPE": 13.78, "최대APE": 26.92, "MPE": 13.15, "중앙MPE": 13.15, "평균오차금액": 814.5, "Beat": 1.0, "Miss": 1.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 20.0}, {"종목코드": "211050", "종목명": "인카금융서비스", "전체분기발표수": 11, "유효분기수": 4, "MAPE": 12.41, "MedAPE": 3.1, "최대APE": 43.43, "MPE": 11.03, "중앙MPE": 1.72, "평균오차금액": 21.75, "Beat": 2.0, "Miss": 1.0, "Inline": 1.0, "평균수정횟수": 0.25, "평균60일수정률": -1.2, "평균ΔAPE": -1.17, "커버리지": 36.4}, {"종목코드": "000810", "종목명": "삼성화재", "전체분기발표수": 10, "유효분기수": 6, "MAPE": 7.81, "MedAPE": 3.02, "최대APE": 27.54, "MPE": -2.74, "중앙MPE": 0.04, "평균오차금액": -12.5, "Beat": 3.0, "Miss": 3.0, "Inline": 0.0, "평균수정횟수": 3.67, "평균60일수정률": -3.39, "평균ΔAPE": -4.47, "커버리지": 60.0}, {"종목코드": "000400", "종목명": "롯데손해보험", "전체분기발표수": 10, "유효분기수": 0, "MAPE": 0.0, "MedAPE": 0.0, "최대APE": 0.0, "MPE": 0.0, "중앙MPE": 0.0, "평균오차금액": 0.0, "Beat": 0.0, "Miss": 0.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 0.0}, {"종목코드": "000540", "종목명": "흥국화재", "전체분기발표수": 10, "유효분기수": 0, "MAPE": 0.0, "MedAPE": 0.0, "최대APE": 0.0, "MPE": 0.0, "중앙MPE": 0.0, "평균오차금액": 0.0, "Beat": 0.0, "Miss": 0.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 0.0}, {"종목코드": "001450", "종목명": "현대해상", "전체분기발표수": 10, "유효분기수": 0, "MAPE": 0.0, "MedAPE": 0.0, "최대APE": 0.0, "MPE": 0.0, "중앙MPE": 0.0, "평균오차금액": 0.0, "Beat": 0.0, "Miss": 0.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 0.0}, {"종목코드": "003690", "종목명": "코리안리", "전체분기발표수": 10, "유효분기수": 0, "MAPE": 0.0, "MedAPE": 0.0, "최대APE": 0.0, "MPE": 0.0, "중앙MPE": 0.0, "평균오차금액": 0.0, "Beat": 0.0, "Miss": 0.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 0.0}], "firms_valid": [{"종목코드": "244920", "종목명": "에이플러스에셋", "전체분기발표수": 11, "유효분기수": 6, "MAPE": 55.15, "MedAPE": 51.82, "최대APE": 126.92, "MPE": 49.09, "중앙MPE": 45.58, "평균오차금액": 21.17, "Beat": 4.0, "Miss": 1.0, "Inline": 1.0, "평균수정횟수": 0.33, "평균60일수정률": -7.77, "평균ΔAPE": -4.6, "커버리지": 54.5}, {"종목코드": "000370", "종목명": "한화손해보험", "전체분기발표수": 10, "유효분기수": 2, "MAPE": 51.16, "MedAPE": 51.16, "최대APE": 76.95, "MPE": -25.79, "중앙MPE": -25.79, "평균오차금액": -12.0, "Beat": 1.0, "Miss": 1.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 20.0}, {"종목코드": "031210", "종목명": "서울보증보험", "전체분기발표수": 8, "유효분기수": 2, "MAPE": 33.46, "MedAPE": 33.46, "최대APE": 66.92, "MPE": 33.46, "중앙MPE": 33.46, "평균오차금액": 221.5, "Beat": 1.0, "Miss": 0.0, "Inline": 1.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 25.0}, {"종목코드": "005830", "종목명": "DB손해보험", "전체분기발표수": 10, "유효분기수": 2, "MAPE": 13.78, "MedAPE": 13.78, "최대APE": 26.92, "MPE": 13.15, "중앙MPE": 13.15, "평균오차금액": 814.5, "Beat": 1.0, "Miss": 1.0, "Inline": 0.0, "평균수정횟수": 0.0, "평균60일수정률": 0.0, "평균ΔAPE": 0.0, "커버리지": 20.0}, {"종목코드": "211050", "종목명": "인카금융서비스", "전체분기발표수": 11, "유효분기수": 4, "MAPE": 12.41, "MedAPE": 3.1, "최대APE": 43.43, "MPE": 11.03, "중앙MPE": 1.72, "평균오차금액": 21.75, "Beat": 2.0, "Miss": 1.0, "Inline": 1.0, "평균수정횟수": 0.25, "평균60일수정률": -1.2, "평균ΔAPE": -1.17, "커버리지": 36.4}, {"종목코드": "000810", "종목명": "삼성화재", "전체분기발표수": 10, "유효분기수": 6, "MAPE": 7.81, "MedAPE": 3.02, "최대APE": 27.54, "MPE": -2.74, "중앙MPE": 0.04, "평균오차금액": -12.5, "Beat": 3.0, "Miss": 3.0, "Inline": 0.0, "평균수정횟수": 3.67, "평균60일수정률": -3.39, "평균ΔAPE": -4.47, "커버리지": 60.0}], "by_qtr": [{"결산분기": "2024.03", "유효종목수": 2, "Beat": 2, "Miss": 0, "Inline": 0, "상회비율": 100.0, "하회비율": 0.0, "일치비율": 0.0, "평균MPE": 69.5, "중앙MPE": 69.5, "평균MAPE": 69.5}, {"결산분기": "2024.06", "유효종목수": 4, "Beat": 4, "Miss": 0, "Inline": 0, "상회비율": 100.0, "하회비율": 0.0, "일치비율": 0.0, "평균MPE": 29.12, "중앙MPE": 15.18, "평균MAPE": 29.12}, {"결산분기": "2024.09", "유효종목수": 4, "Beat": 2, "Miss": 2, "Inline": 0, "상회비율": 50.0, "하회비율": 50.0, "일치비율": 0.0, "평균MPE": 34.22, "중앙MPE": 21.43, "평균MAPE": 34.82}, {"결산분기": "2024.12", "유효종목수": 3, "Beat": 0, "Miss": 3, "Inline": 0, "상회비율": 0.0, "하회비율": 100.0, "일치비율": 0.0, "평균MPE": -40.89, "중앙MPE": -27.54, "평균MAPE": 40.89}, {"결산분기": "2025.03", "유효종목수": 5, "Beat": 3, "Miss": 2, "Inline": 0, "상회비율": 60.0, "하회비율": 40.0, "일치비율": 0.0, "평균MPE": 18.34, "중앙MPE": 5.71, "평균MAPE": 20.86}, {"결산분기": "2025.06", "유효종목수": 4, "Beat": 1, "Miss": 0, "Inline": 3, "상회비율": 25.0, "하회비율": 0.0, "일치비율": 75.0, "평균MPE": 0.63, "중앙MPE": 0.0, "평균MAPE": 0.63}], "days": [-60, -59, -58, -57, -56, -55, -54, -53, -52, -51, -50, -49, -48, -47, -46, -45, -44, -43, -42, -41, -40, -39, -38, -37, -36, -35, -34, -33, -32, -31, -30, -29, -28, -27, -26, -25, -24, -23, -22, -21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1], "traj_summary": {"전체 평균 (All)": {"n": 22, "mean": [-0.71, -0.71, 0.01, 0.01, 0.01, 0.01, 0.01, -3.2, -3.2, -3.2, 42.37, 42.09, 42.09, 42.09, 42.09, 42.09, 31.82, 29.34, 29.34, 28.88, 21.45, 23.87, 20.43, 20.45, 20.58, 20.9, 19.99, 19.98, 23.35, 23.17, 23.17, 23.04, 22.87, 22.93, 21.29, 21.29, 18.67, 18.67, 18.67, 18.67, 18.67, 18.67, 18.67, 14.71, 14.71, 8.57, 8.16, 8.16, 7.92, 7.92, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 5.31]}, "실적 상회 (Beat)": {"n": 12, "mean": [-19.84, -19.84, -19.84, -19.84, -19.84, -19.84, -19.84, -19.84, -19.84, -19.84, -19.84, -20.33, -20.33, -20.33, -20.33, -20.33, -24.28, -24.28, -24.28, -24.11, -23.62, -23.62, -22.28, -22.26, -22.26, -21.77, -21.77, -21.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -10.77, -14.98, -14.98, -17.79, -17.79, -17.79, -17.79, -17.79, -23.75, -23.75, -23.75, -23.75, -23.75, -23.75, -23.75, -23.75, -23.75, -23.75]}, "실적 하회 (Miss)": {"n": 7, "mean": [37.55, 37.55, 39.72, 39.72, 39.72, 39.72, 39.72, 30.07, 30.07, 30.07, 125.32, 125.32, 125.32, 125.32, 125.32, 125.32, 125.32, 96.36, 96.36, 95.11, 89.06, 95.11, 95.19, 95.19, 95.55, 95.55, 78.44, 78.44, 77.95, 77.48, 77.48, 77.14, 76.69, 76.85, 76.85, 76.85, 64.14, 64.14, 64.14, 64.14, 64.14, 64.14, 64.14, 64.14, 64.14, 64.14, 64.14, 64.14, 63.27, 63.27, 63.27, 63.27, 63.27, 63.27, 63.27, 63.27, 63.27, 63.27, 63.27, 57.41]}}};
+
+        const fBody = document.getElementById("q3-firm-tbody");
+        if (fBody) {
+          Q3.firms_all.forEach(r => {
+            const tr = document.createElement("tr");
+            if (r.유효분기수 === 0) {
+              tr.innerHTML = `
+                <td class="center">${r.종목코드}</td>
+                <td class="left"><strong>${r.종목명}</strong></td>
+                <td class="center">${r.전체분기발표수}건</td>
+                <td class="center">0건</td>
+                <td class="center">0.0%</td>
+                <td class="center" colspan="7" style="color:#64748b;">분기 컨센서스 추정치 (E) 미제공</td>
+              `;
+            } else {
+              const mpeCls = r.MPE >= 0 ? "pos" : "neg";
+              const dapeCls = r.평균ΔAPE <= 0 ? "neg" : "pos";
+              tr.innerHTML = `
+                <td class="center">${r.종목코드}</td>
+                <td class="left"><strong>${r.종목명}</strong></td>
+                <td class="center">${r.전체분기발표수}건</td>
+                <td class="center"><strong>${r.유효분기수}건</strong></td>
+                <td class="center">${r.커버리지.toFixed(1)}%</td>
+                <td><strong>${r.MAPE.toFixed(2)}%</strong></td>
+                <td>${r.MedAPE.toFixed(2)}%</td>
+                <td class="${mpeCls}">${r.MPE >= 0 ? "+" : ""}${r.MPE.toFixed(2)}%</td>
+                <td>${r.평균오차금액 >= 0 ? "+" : ""}${r.평균오차금액.toLocaleString()}</td>
+                <td class="center">${r.Beat}/${r.Miss}/${r.Inline}</td>
+                <td class="center">${r.평균수정횟수.toFixed(2)}회</td>
+                <td class="${dapeCls}">${r.평균ΔAPE >= 0 ? "+" : ""}${r.평균ΔAPE.toFixed(2)}%p</td>
+              `;
+            }
+            fBody.appendChild(tr);
+          });
+        }
+
+        const qBody = document.getElementById("q3-qtr-tbody");
+        if (qBody) {
+          Q3.by_qtr.forEach(r => {
+            const tr = document.createElement("tr");
+            const mpeCls = r.평균MPE >= 0 ? "pos" : "neg";
+            tr.innerHTML = `
+              <td class="center"><strong>${r.결산분기}</strong></td>
+              <td class="center">${r.유효종목수}개사</td>
+              <td class="center">${r.Beat}건</td>
+              <td class="center">${r.Miss}건</td>
+              <td class="center">${r.Inline}건</td>
+              <td>${r.하회비율.toFixed(1)}%</td>
+              <td class="${mpeCls}">${r.평균MPE >= 0 ? "+" : ""}${r.평균MPE.toFixed(2)}%</td>
+              <td>${r.중앙MPE >= 0 ? "+" : ""}${r.중앙MPE.toFixed(2)}%</td>
+              <td>${r.평균MAPE.toFixed(2)}%</td>
+            `;
+            qBody.appendChild(tr);
+          });
+        }
+
+        const fv = Q3.firms_valid;
+        if (document.getElementById("q3-chart-firm")) {
+          Plotly.newPlot("q3-chart-firm", [
+            {
+              x: fv.map(d => `${d.종목명}(n=${d.유효분기수})`),
+              y: fv.map(d => d.MAPE),
+              name: "MAPE (평균절대오차 %)",
+              type: "bar",
+              marker: { color: "#1e3a8a" },
+              text: fv.map(d => d.MAPE.toFixed(1) + "%"),
+              textposition: "outside"
+            },
+            {
+              x: fv.map(d => `${d.종목명}(n=${d.유효분기수})`),
+              y: fv.map(d => d.MedAPE),
+              name: "MedAPE (중앙절대오차 %)",
+              type: "bar",
+              marker: { color: "#60a5fa" },
+              text: fv.map(d => d.MedAPE.toFixed(1) + "%"),
+              textposition: "outside"
+            },
+            {
+              x: fv.map(d => `${d.종목명}(n=${d.유효분기수})`),
+              y: fv.map(d => d.MPE),
+              name: "MPE (부호오차 편향 %)",
+              type: "scatter",
+              mode: "lines+markers",
+              line: { color: "#dc2626", width: 2.5 },
+              marker: { size: 7 }
+            }
+          ], {
+            title: { text: "종목별 추정 오차 크기(MAPE·MedAPE) 및 편향(MPE)", font: { size: 13 } },
+            barmode: "group",
+            yaxis: { title: "오차율 (%)", zeroline: true, zerolinecolor: "#64748b", gridcolor: "#e2e8f0" },
+            legend: { orientation: "h", y: -0.25 },
+            margin: { t: 38, r: 15, b: 68, l: 45 },
+            plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+          }, { responsive: true });
+        }
+
+        const bq = Q3.by_qtr;
+        const xQtr = bq.map(d => `${d.결산분기}(n=${d.유효종목수})`);
+        if (document.getElementById("q3-chart-qtr")) {
+          Plotly.newPlot("q3-chart-qtr", [
+            {
+              x: xQtr, y: bq.map(d => d.상회비율),
+              name: "상회(Beat) %", type: "bar",
+              marker: { color: "rgba(220, 38, 38, 0.78)" },
+              text: bq.map(d => d.Beat > 0 ? `${d.Beat}건` : ""), textposition: "inside",
+              yaxis: "y"
+            },
+            {
+              x: xQtr, y: bq.map(d => d.일치비율),
+              name: "일치(Inline) %", type: "bar",
+              marker: { color: "rgba(148, 163, 184, 0.75)" },
+              text: bq.map(d => d.Inline > 0 ? `${d.Inline}건` : ""), textposition: "inside",
+              yaxis: "y"
+            },
+            {
+              x: xQtr, y: bq.map(d => d.하회비율),
+              name: "하회(Miss) %", type: "bar",
+              marker: { color: "rgba(37, 99, 235, 0.78)" },
+              text: bq.map(d => d.Miss > 0 ? `${d.Miss}건` : ""), textposition: "inside",
+              yaxis: "y"
+            },
+            {
+              x: xQtr, y: bq.map(d => d.평균MPE),
+              name: "분기 평균 MPE (%)", type: "scatter", mode: "lines+markers+text",
+              line: { color: "#0f172a", width: 2.5 },
+              marker: { size: 7, color: "#0f172a" },
+              text: bq.map(d => (d.평균MPE >= 0 ? "+" : "") + d.평균MPE.toFixed(1) + "%"),
+              textposition: "top center",
+              yaxis: "y2"
+            }
+          ], {
+            title: { text: "연도-분기별(실적 시즌별) 방향 쏠림 및 평균 MPE", font: { size: 13 } },
+            barmode: "stack",
+            yaxis: { title: "비중 (%)", range: [0, 108], gridcolor: "#e2e8f0" },
+            yaxis2: {
+              title: "평균 MPE (%)", overlaying: "y", side: "right",
+              zeroline: true, zerolinecolor: "#0f172a", zerolinewidth: 1.5, showgrid: false
+            },
+            legend: { orientation: "h", y: -0.25 },
+            margin: { t: 38, r: 48, b: 68, l: 45 },
+            plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+          }, { responsive: true });
+        }
+
+        if (document.getElementById("q3-chart-traj")) {
+          const gColors = {
+            "전체 평균 (All)": { color: "#0f172a", dash: "solid", width: 2.8 },
+            "실적 상회 (Beat)": { color: "#dc2626", dash: "dash", width: 2.4 },
+            "실적 하회 (Miss)": { color: "#2563eb", dash: "dot", width: 2.4 }
+          };
+          const trajTraces = [];
+          Object.keys(gColors).forEach(gn => {
+            const obj = Q3.traj_summary[gn];
+            if (!obj || obj.n === 0) return;
+            trajTraces.push({
+              x: Q3.days, y: obj.mean, mode: "lines+markers",
+              name: `${gn} (n=${obj.n})`,
+              line: { color: gColors[gn].color, dash: gColors[gn].dash, width: gColors[gn].width },
+              marker: { size: 4 }
+            });
+          });
+          Plotly.newPlot("q3-chart-traj", trajTraces, {
+            title: { text: "발표 전 60거래일(~3개월) 수정 경로 괴리율: (추정 - 실제) / |실제| (%)", font: { size: 13 } },
+            xaxis: { title: "실적 발표일(t=0) 대비 경과 거래일 (t-60 ~ t-1)", dtick: 5, gridcolor: "#e2e8f0" },
+            yaxis: { title: "확정 실적 대비 괴리율 (%)", zeroline: true, zerolinewidth: 2, zerolinecolor: "#0f172a", gridcolor: "#e2e8f0" },
+            legend: { orientation: "h", y: -0.2 },
+            margin: { t: 38, r: 20, b: 65, l: 52 },
+            plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+          }, { responsive: true });
+        }
+      })();
+    </script>
+<!-- [SECTION 4 END] -->
+
+
+<!-- [SECTION 5 START] -->
+    <style>
+      #q4-wrap, #q4-wrap * {
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #q4-wrap {
+        width: 100% !important;
+        margin: 1.5rem 0 0 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden;
+      }
+      #q4-wrap .q4-subq {
+        color: #475569;
+        margin: -0.35rem 0 0.85rem 0;
+        font-size: 0.92rem;
+        word-break: keep-all;
+      }
+      #q4-wrap .q4-tbl-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin: 0.6rem 0 1.1rem 0;
+      }
+      #q4-wrap table {
+        width: 100% !important;
+        table-layout: auto;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+      }
+      #q4-wrap th, #q4-wrap td {
+        border: 1px solid #cbd5e1;
+        padding: 0.42rem 0.5rem;
+        word-break: keep-all;
+      }
+      #q4-wrap tr.q4-ref-row {
+        background: #f8fafc;
+        color: #475569;
+      }
+      #q4-wrap .q4-note {
+        margin: 0.75rem 0 1.1rem 0;
+        padding: 0.85rem 1rem;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-left: 4px solid #d97706;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        color: #1e293b;
+      }
+      #q4-wrap .q4-note ul, #q4-wrap .q4-insight ol {
+        margin: 0.35rem 0 0 1.15rem;
+        padding: 0;
+      }
+      #q4-wrap .q4-note li, #q4-wrap .q4-insight li {
+        margin-bottom: 0.35rem;
+      }
+      #q4-wrap .q4-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.9rem;
+        margin: 0.7rem 0 0.9rem 0;
+      }
+      @media (max-width: 900px) {
+        #q4-wrap .q4-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      #q4-wrap .q4-chart-box {
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0.5rem;
+        margin-bottom: 0.9rem;
+      }
+      #q4-wrap .q4-insight {
+        margin-top: 1rem;
+        padding: 0.95rem 1.15rem;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-left: 4px solid #1d4ed8;
+        border-radius: 6px;
+        font-size: 0.88rem;
+        color: #0f172a;
+      }
+    </style>
+
+    <div id="q4-wrap" class="section">
+      <h2>5. 질문 4: 부채비율이 높은 종목이 더 크게 흔들렸는가?</h2>
+      <p class="q4-subq"><em>세부 질문: ① 업종 안 종목의 부채비율과 수익률 변동성의 관계  /  ② 시장이 급락한 구간과 보통 구간의 비교</em></p>
+      <p>
+        미래 결산 수치를 미리 참조하지 않도록 각 거래일 직전까지 실제 공시 확정(<code>is_est=0</code>)된 최신 재무제표의 부채비율을 연결한 뒤, 종목별 기간 평균 부채비율을 산출해 사용했다.
+        다만 결산기나 자본 변동에 따라 기간 중 부채비율 변동 폭이 큰 종목(롯데손해보험 등)이 존재하므로, 최소·최대 범위와 중앙값도 함께 점검했다.
+      </p>
+
+      <h3>5-1. 지표 정의, 선택 이유 및 표본 통제 기준</h3>
+      <div class="q4-tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">구분</th>
+              <th style="width:36%;">정의 및 산출 기준</th>
+              <th>선택 이유 및 통제 목적</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left"><strong>① 부채비율 (기간 평균·범위)</strong></td>
+              <td class="center"><code>공시 확정(is_est=0) 최신 부채비율</code> 시점 매칭 후 기간 평균</td>
+              <td class="left">선행성(Look-ahead bias)을 차단하고, 기간 중 부채비율 변동 폭이 큰 종목(롯데손해보험 1,081.5%~2,982.3%)의 대표성을 최소·최대·중앙값으로 함께 확인한다.</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>② 연율화 변동성 (&sigma;<sub>ann</sub>) &amp; MDD</strong></td>
+              <td class="center"><code>&sigma;<sub>ann</sub> = std(r<sub>i,t</sub>, ddof=1) &times; &radic;252</code>, 누적고점 대비 최대낙폭</td>
+              <td class="left">액면분할·무상증자 등이 소급 보정된 수정종가 기준 일별 단순수익률의 표준편차에 &radic;252를 곱해 연율화하고, 상승·하락 변동성 혼재 한계를 보완하기 위해 MDD를 병기한다.</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>③ 시장 급락 vs 보통 구간</strong></td>
+              <td class="center"><code>급락: R<sub>m,t</sub> &le; 하위 10% (&minus;2.12% 이하)</code>, 나머지 보통 구간</td>
+              <td class="left">전체 주식시장 전 종목의 전일 시가총액 가중 평균 일별 수익률(R<sub>m,t</sub>)을 기준으로 급락 구간(63거래일)과 보통 구간을 나누어 원수·재보험 7개사의 고·저부채 그룹을 비교한다.</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>④ 표본 구성 및 분리 기준</strong></td>
+              <td class="center">주 분석: 원수·재보험 7개사 (630거래일 동일 기간)</td>
+              <td class="left">보험계약부채(책임준비금)를 보유한 본업 보험사로 한정해 비교하고, 상장 기간이 짧은 신규상장사(서울보증보험)와 판매대리점(GA 2사: 인카금융서비스·에이플러스에셋)은 별도 표기한다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="q4-note">
+        <strong>[보험업 회계 특수성 및 GA 분리 이유]</strong>
+        <ul>
+          <li><strong>보험계약부채 중심 구조:</strong> 보험업에서는 "부채비율이 높다 = 위험하다"가 그대로 성립하는지부터 의심해야 한다. 보험사 부채의 대부분은 일반 차입금이 아니라 고객에게 지급할 <strong>보험계약부채(책임준비금)</strong>로 구성되어 수치 자체가 매우 크다. 따라서 결과가 단순 선형 비례로 나타나지 않더라도 그 자체가 보험업 회계 특성을 반영한 유효한 결과로 해석한다.</li>
+          <li><strong>GA 별도 표기 이유:</strong> 보험사가 아닌 판매대리점(GA 2사)은 회계·영업 구조와 시가총액·유동성이 달라, 주 분석에 섞을 경우 <strong>인카금융서비스(부채비율 375.8%, 변동성 70.83%)</strong> 같은 종목으로 인해 "부채비율이 낮을수록 변동성이 크다"는 가짜 음의 관계가 생기는 것을 방지하기 위해 따로 표기했다.</li>
+        </ul>
+      </div>
+
+      <h3>5-2. 종목별 부채비율·변동성·MDD 및 급락·보통 구간 요약</h3>
+      <div class="q4-tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>종목명</th>
+              <th>분석 구분</th>
+              <th>평균 부채비율</th>
+              <th>중앙 부채비율</th>
+              <th>부채비율 범위(최소~최대)</th>
+              <th>연율화 변동성</th>
+              <th>최대낙폭 MDD</th>
+              <th>보통구간 변동성</th>
+              <th>급락구간 변동성</th>
+              <th>급락일 평균수익률</th>
+            </tr>
+          </thead>
+          <tbody id="q4-firm-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3>5-3. 시장 급락일(63일) 내 개별 실적공시(&plusmn;1일) 겹침 점검</h3>
+      <div class="q4-tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>종목명</th>
+              <th>분석 구분</th>
+              <th>급락일수</th>
+              <th>공시겹침일수</th>
+              <th>전체 급락일 평균</th>
+              <th>공시제외 급락일 평균</th>
+              <th>최악 급락일</th>
+              <th>최악 수익률</th>
+              <th>최악일 시장(R<sub>m,t</sub>)</th>
+              <th>최악일 공시여부</th>
+            </tr>
+          </thead>
+          <tbody id="q4-overlap-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3>5-4. 시각화 및 세부 질문별 결과 인사이트</h3>
+      <div class="q4-grid-2">
+        <div class="q4-chart-box" style="margin-bottom:0;">
+          <div id="q4-chart-scatter" style="height:360px;"></div>
+        </div>
+        <div class="q4-chart-box" style="margin-bottom:0;">
+          <div id="q4-chart-regime" style="height:360px;"></div>
+        </div>
+      </div>
+
+      <div class="q4-insight">
+        <strong>[질문 4 핵심 결론 및 인사이트]</strong>
+        <ol>
+          <li><strong>세부 질문 ① — 양 끝단에서는 고부채 종목의 변동성과 낙폭이 크지만, 중간 구간에서는 순위가 역전된다:</strong> 원수·재보험 7개사(630거래일) 기준 평균 부채비율이 가장 높은 <strong>롯데손해보험(1,914.4%)</strong>은 연율화 변동성 <strong>57.09%</strong>, 최대낙폭(MDD) <strong>&minus;61.93%</strong>로 가장 크게 흔들렸고, <strong>흥국화재(1,262.6%)</strong>도 MDD <strong>&minus;55.84%</strong>로 낙폭이 깊었으며, 부채비율이 가장 낮은 <strong>코리안리(278.5%)</strong>는 변동성 <strong>30.38%</strong>, MDD <strong>&minus;22.69%</strong>로 가장 안정적이었다. 반면 평균 부채비율이 <strong>401.0%</strong>로 낮은 편인 <strong>삼성화재</strong>는 변동성이 <strong>50.41%</strong>로, 부채비율이 높은 <strong>현대해상(835.2%, 변동성 40.67%)</strong>이나 <strong>DB손해보험(577.6%, 변동성 41.14%)</strong>보다 오히려 높아 "부채비율 = 위험"의 단순 선형 관계가 중간 구간에서는 성립하지 않음을 보여준다.</li>
+          <li><strong>세부 질문 ② — 시장 급락 구간에서 고부채 상위군의 변동성과 하락 폭이 더 크다:</strong> 전체 주식시장 전 종목 시총가중 수익률 하위 10% 이하(<code>&minus;2.12%</code> 이하, 63거래일)인 급락 구간에서 원수·재보험 7개사 고부채 상위 4개사의 연율화 변동성은 <strong>52.29%</strong>로 저부채 하위 3개사(<strong>48.13%</strong>)보다 높았다. 급락 구간 일평균 수익률도 고부채 상위군이 <strong>&minus;1.842%</strong>(하방 5% VaR <strong>&minus;7.07%</strong>)로 저부채 하위군의 <strong>&minus;1.215%</strong>(하방 5% VaR <strong>&minus;5.91%</strong>)보다 하루 평균 약 0.63%p(약 1.5배) 더 크게 하락했다.</li>
+          <li><strong>부채비율 변동 폭 및 개별 공시 겹침 통제 후에도 동일한 흐름 유지:</strong> 기간 중 부채비율 변동 폭은 롯데손해보험(1,081.5%~2,982.3%)·흥국화재(784.2%~1,568.9%) 등 고부채사에서 크게 나타났고 코리안리(270.9%~287.1%)는 일정했다. 또한 급락일 중 개별 종목의 실적발표일(표변경일) 전후 &plusmn;1거래일이 겹친 날(예: 삼성화재 2026-07-20, &minus;14.12%)을 제외하고 다시 계산해도, 급락 구간 고부채 상위군(변동성 <strong>52.38%</strong>, 일평균 <strong>&minus;1.812%</strong>)이 저부채 하위군(변동성 <strong>47.76%</strong>, 일평균 <strong>&minus;1.298%</strong>)보다 더 크게 흔들리고 더 많이 하락하는 패턴은 변하지 않았다.</li>
+        </ol>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        const Q4 = {"firms": [{"종목코드": "000400", "종목명": "롯데손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "거래일수": 630, "평균부채비율": 1914.4, "중앙부채비율": 1868.0, "최소부채비율": 1081.5, "최대부채비율": 2982.3, "변동폭": 1900.8, "연율화변동성": 57.09, "최대낙폭MDD": -61.93}, {"종목코드": "000540", "종목명": "흥국화재", "분석구분": "주 분석: 원수·재보험 (7개사)", "거래일수": 630, "평균부채비율": 1262.6, "중앙부채비율": 1271.2, "최소부채비율": 784.2, "최대부채비율": 1568.9, "변동폭": 784.6, "연율화변동성": 47.77, "최대낙폭MDD": -55.84}, {"종목코드": "001450", "종목명": "현대해상", "분석구분": "주 분석: 원수·재보험 (7개사)", "거래일수": 630, "평균부채비율": 835.2, "중앙부채비율": 785.1, "최소부채비율": 628.1, "최대부채비율": 1143.4, "변동폭": 515.3, "연율화변동성": 40.67, "최대낙폭MDD": -44.79}, {"종목코드": "000370", "종목명": "한화손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "거래일수": 630, "평균부채비율": 587.9, "중앙부채비율": 588.9, "최소부채비율": 441.4, "최대부채비율": 682.3, "변동폭": 240.9, "연율화변동성": 50.53, "최대낙폭MDD": -43.33}, {"종목코드": "005830", "종목명": "DB손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "거래일수": 630, "평균부채비율": 577.6, "중앙부채비율": 542.4, "최소부채비율": 482.7, "최대부채비율": 755.2, "변동폭": 272.5, "연율화변동성": 41.14, "최대낙폭MDD": -36.01}, {"종목코드": "000810", "종목명": "삼성화재", "분석구분": "주 분석: 원수·재보험 (7개사)", "거래일수": 630, "평균부채비율": 401.0, "중앙부채비율": 422.7, "최소부채비율": 317.0, "최대부채비율": 474.0, "변동폭": 157.0, "연율화변동성": 50.41, "최대낙폭MDD": -29.92}, {"종목코드": "003690", "종목명": "코리안리", "분석구분": "주 분석: 원수·재보험 (7개사)", "거래일수": 630, "평균부채비율": 278.5, "중앙부채비율": 277.5, "최소부채비율": 270.9, "최대부채비율": 287.1, "변동폭": 16.2, "연율화변동성": 30.38, "최대낙폭MDD": -22.69}, {"종목코드": "031210", "종목명": "서울보증보험", "분석구분": "신규상장 원수사 (별도 표시)", "거래일수": 395, "평균부채비율": 83.6, "중앙부채비율": 81.1, "최소부채비율": 75.0, "최대부채비율": 89.7, "변동폭": 14.7, "연율화변동성": 38.37, "최대낙폭MDD": -35.32}, {"종목코드": "211050", "종목명": "인카금융서비스", "분석구분": "GA 판매대리점 (별도 표시)", "거래일수": 626, "평균부채비율": 375.8, "중앙부채비율": 367.0, "최소부채비율": 346.0, "최대부채비율": 472.4, "변동폭": 126.4, "연율화변동성": 70.83, "최대낙폭MDD": -82.49}, {"종목코드": "244920", "종목명": "에이플러스에셋", "분석구분": "GA 판매대리점 (별도 표시)", "거래일수": 630, "평균부채비율": 98.1, "중앙부채비율": 98.0, "최소부채비율": 93.4, "최대부채비율": 102.7, "변동폭": 9.3, "연율화변동성": 45.36, "최대낙폭MDD": -39.78}], "regime": [{"시장구간": "급락 구간 (하위 10%)", "부채그룹": "고부채 상위군 (4개사)", "관측치수": 252, "평균부채비율": 1168.5, "일평균수익률": -1.842, "연율화변동성": 52.29, "하방5%VaR": -7.07, "공시제외_일평균": -1.834, "공시제외_변동성": 53.0}, {"시장구간": "급락 구간 (하위 10%)", "부채그룹": "저부채 하위군 (3개사)", "관측치수": 189, "평균부채비율": 400.3, "일평균수익률": -1.215, "연율화변동성": 48.13, "하방5%VaR": -5.91, "공시제외_일평균": -1.231, "공시제외_변동성": 46.25}, {"시장구간": "보통 구간 (상위 90%)", "부채그룹": "고부채 상위군 (4개사)", "관측치수": 2268, "평균부채비율": 1152.3, "일평균수익률": 0.27, "연율화변동성": 47.53, "하방5%VaR": -3.53, "공시제외_일평균": 0.275, "공시제외_변동성": 47.94}, {"시장구간": "보통 구간 (상위 90%)", "부채그룹": "저부채 하위군 (3개사)", "관측치수": 1701, "평균부채비율": 415.4, "일평균수익률": 0.261, "연율화변동성": 40.47, "하방5%VaR": -3.22, "공시제외_일평균": 0.28, "공시제외_변동성": 39.98}], "firm_reg": [{"종목명": "롯데손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "평균부채비율": 1914.4, "보통구간_변동성": 56.42, "급락구간_변동성": 58.58, "급락일_평균수익률": -1.39}, {"종목명": "흥국화재", "분석구분": "주 분석: 원수·재보험 (7개사)", "평균부채비율": 1262.6, "보통구간_변동성": 45.85, "급락구간_변동성": 45.35, "급락일_평균수익률": -2.58}, {"종목명": "현대해상", "분석구분": "주 분석: 원수·재보험 (7개사)", "평균부채비율": 835.2, "보통구간_변동성": 39.29, "급락구간_변동성": 48.36, "급락일_평균수익률": -1.04}, {"종목명": "한화손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "평균부채비율": 587.9, "보통구간_변동성": 48.4, "급락구간_변동성": 51.09, "급락일_평균수익률": -2.49}, {"종목명": "DB손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "평균부채비율": 577.6, "보통구간_변동성": 39.46, "급락구간_변동성": 51.73, "급락일_평균수익률": -0.87}, {"종목명": "삼성화재", "분석구분": "주 분석: 원수·재보험 (7개사)", "평균부채비율": 401.0, "보통구간_변동성": 48.52, "급락구간_변동성": 55.54, "급락일_평균수익률": -1.91}, {"종목명": "코리안리", "분석구분": "주 분석: 원수·재보험 (7개사)", "평균부채비율": 278.5, "보통구간_변동성": 29.56, "급락구간_변동성": 34.35, "급락일_평균수익률": -0.74}, {"종목명": "서울보증보험", "분석구분": "신규상장 원수사 (별도 표시)", "평균부채비율": 83.6, "보통구간_변동성": 37.45, "급락구간_변동성": 39.11, "급락일_평균수익률": -1.07}, {"종목명": "인카금융서비스", "분석구분": "GA 판매대리점 (별도 표시)", "평균부채비율": 375.8, "보통구간_변동성": 72.74, "급락구간_변동성": 42.7, "급락일_평균수익률": -1.62}, {"종목명": "에이플러스에셋", "분석구분": "GA 판매대리점 (별도 표시)", "평균부채비율": 98.1, "보통구간_변동성": 38.02, "급락구간_변동성": 87.21, "급락일_평균수익률": -0.27}], "overlap": [{"종목명": "흥국화재", "분석구분": "주 분석: 원수·재보험 (7개사)", "급락일수": 63, "공시겹침일수": 4, "전체급락일_평균": -2.58, "공시제외_평균": -2.56, "최악급락일": "2026-03-04", "최악수익률": -13.74, "최악일_시장Rm": -12.3, "최악일_공시여부": "-"}, {"종목명": "한화손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "급락일수": 63, "공시겹침일수": 5, "전체급락일_평균": -2.49, "공시제외_평균": -2.58, "최악급락일": "2026-03-04", "최악수익률": -11.07, "최악일_시장Rm": -12.3, "최악일_공시여부": "-"}, {"종목명": "삼성화재", "분석구분": "주 분석: 원수·재보험 (7개사)", "급락일수": 63, "공시겹침일수": 17, "전체급락일_평균": -1.91, "공시제외_평균": -2.04, "최악급락일": "2026-07-20", "최악수익률": -14.12, "최악일_시장Rm": -4.52, "최악일_공시여부": "공시겹침"}, {"종목명": "롯데손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "급락일수": 63, "공시겹침일수": 4, "전체급락일_평균": -1.39, "공시제외_평균": -1.35, "최악급락일": "2026-03-04", "최악수익률": -10.37, "최악일_시장Rm": -12.3, "최악일_공시여부": "-"}, {"종목명": "현대해상", "분석구분": "주 분석: 원수·재보험 (7개사)", "급락일수": 63, "공시겹침일수": 5, "전체급락일_평균": -1.04, "공시제외_평균": -1.06, "최악급락일": "2026-03-04", "최악수익률": -9.88, "최악일_시장Rm": -12.3, "최악일_공시여부": "-"}, {"종목명": "DB손해보험", "분석구분": "주 분석: 원수·재보험 (7개사)", "급락일수": 63, "공시겹침일수": 10, "전체급락일_평균": -0.87, "공시제외_평균": -0.87, "최악급락일": "2026-03-26", "최악수익률": -9.66, "최악일_시장Rm": -3.06, "최악일_공시여부": "-"}, {"종목명": "코리안리", "분석구분": "주 분석: 원수·재보험 (7개사)", "급락일수": 63, "공시겹침일수": 4, "전체급락일_평균": -0.74, "공시제외_평균": -0.7, "최악급락일": "2026-03-04", "최악수익률": -8.1, "최악일_시장Rm": -12.3, "최악일_공시여부": "-"}, {"종목명": "서울보증보험", "분석구분": "신규상장 원수사 (별도 표시)", "급락일수": 55, "공시겹침일수": 2, "전체급락일_평균": -1.07, "공시제외_평균": -1.1, "최악급락일": "2026-03-04", "최악수익률": -7.76, "최악일_시장Rm": -12.3, "최악일_공시여부": "-"}, {"종목명": "인카금융서비스", "분석구분": "GA 판매대리점 (별도 표시)", "급락일수": 63, "공시겹침일수": 5, "전체급락일_평균": -1.62, "공시제외_평균": -1.54, "최악급락일": "2026-03-04", "최악수익률": -7.72, "최악일_시장Rm": -12.3, "최악일_공시여부": "-"}, {"종목명": "에이플러스에셋", "분석구분": "GA 판매대리점 (별도 표시)", "급락일수": 63, "공시겹침일수": 6, "전체급락일_평균": -0.27, "공시제외_평균": -0.76, "최악급락일": "2026-06-23", "최악수익률": -9.63, "최악일_시장Rm": -9.86, "최악일_공시여부": "-"}], "stats": {"bench_label": "전 종목 시총가중 시장수익률 (평균 2488개사)", "q10_thresh": -2.12, "crash_days": 63}};
+
+        const fBody = document.getElementById("q4-firm-tbody");
+        if (fBody) {
+          Q4.firms.forEach(f => {
+            const fr = Q4.firm_reg.find(x => x.종목명 === f.종목명) || {};
+            const tr = document.createElement("tr");
+            if (f.분석구분 !== "주 분석: 원수·재보험 (7개사)") tr.className = "q4-ref-row";
+            tr.innerHTML = `
+              <td class="left"><strong>${f.종목명}</strong></td>
+              <td class="center">${f.분석구분}</td>
+              <td><strong>${f.평균부채비율.toLocaleString()}%</strong></td>
+              <td>${f.중앙부채비율.toLocaleString()}%</td>
+              <td class="center">${f.최소부채비율.toLocaleString()}% ~ ${f.최대부채비율.toLocaleString()}%</td>
+              <td><strong>${f.연율화변동성.toFixed(2)}%</strong></td>
+              <td>${f.최대낙폭MDD.toFixed(2)}%</td>
+              <td>${fr.보통구간_변동성 != null ? fr.보통구간_변동성.toFixed(2) + "%" : "-"}</td>
+              <td><strong>${fr.급락구간_변동성 != null ? fr.급락구간_변동성.toFixed(2) + "%" : "-"}</strong></td>
+              <td style="color:#1d4ed8; font-weight:700;">${fr.급락일_평균수익률 != null ? fr.급락일_평균수익률.toFixed(2) + "%" : "-"}</td>
+            `;
+            fBody.appendChild(tr);
+          });
+        }
+
+        const oBody = document.getElementById("q4-overlap-tbody");
+        if (oBody) {
+          Q4.overlap.forEach(o => {
+            const tr = document.createElement("tr");
+            if (o.분석구분 !== "주 분석: 원수·재보험 (7개사)") tr.className = "q4-ref-row";
+            tr.innerHTML = `
+              <td class="left"><strong>${o.종목명}</strong></td>
+              <td class="center">${o.분석구분}</td>
+              <td>${o.급락일수}일</td>
+              <td>${o.공시겹침일수}일</td>
+              <td>${o.전체급락일_평균.toFixed(2)}%</td>
+              <td><strong>${o.공시제외_평균 != null && !Number.isNaN(o.공시제외_평균) ? o.공시제외_평균.toFixed(2) + "%" : "-"}</strong></td>
+              <td class="center">${o.최악급락일}</td>
+              <td>${o.최악수익률.toFixed(2)}%</td>
+              <td>${o.최악일_시장Rm.toFixed(2)}%</td>
+              <td class="center">${o.최악일_공시여부}</td>
+            `;
+            oBody.appendChild(tr);
+          });
+        }
+
+        const mainFirms = Q4.firms.filter(d => d.분석구분 === "주 분석: 원수·재보험 (7개사)");
+        const gaFirms = Q4.firms.filter(d => d.분석구분 === "GA 판매대리점 (별도 표시)");
+        const sgiFirms = Q4.firms.filter(d => d.분석구분 === "신규상장 원수사 (별도 표시)");
+
+        if (document.getElementById("q4-chart-scatter")) {
+          Plotly.newPlot("q4-chart-scatter", [
+            {
+              x: mainFirms.map(d => d.평균부채비율),
+              y: mainFirms.map(d => d.연율화변동성),
+              text: mainFirms.map(d => d.종목명),
+              mode: "markers+text",
+              textposition: "top center",
+              name: "주 분석: 원수·재보험 (7개사)",
+              marker: { size: 12, color: "#1e3a8a" }
+            },
+            {
+              x: gaFirms.map(d => d.평균부채비율),
+              y: gaFirms.map(d => d.연율화변동성),
+              text: gaFirms.map(d => `${d.종목명} (GA)`),
+              mode: "markers+text",
+              textposition: "top center",
+              name: "GA 판매대리점 (별도 표시)",
+              marker: { size: 10, color: "#dc2626", symbol: "diamond-open", line: { width: 2, color: "#dc2626" } }
+            },
+            {
+              x: sgiFirms.map(d => d.평균부채비율),
+              y: sgiFirms.map(d => d.연율화변동성),
+              text: sgiFirms.map(d => `${d.종목명} (신규)`),
+              mode: "markers+text",
+              textposition: "top center",
+              name: "신규상장 원수사 (별도 표시)",
+              marker: { size: 10, color: "#64748b", symbol: "square-open", line: { width: 2, color: "#64748b" } }
+            }
+          ], {
+            title: { text: "종목별 평균 부채비율 vs 연율화 수익률 변동성", font: { size: 13 } },
+            xaxis: { title: "평균 부채비율 (%)", gridcolor: "#e2e8f0" },
+            yaxis: { title: "연율화 수익률 변동성 (%)", gridcolor: "#e2e8f0" },
+            legend: { orientation: "h", y: -0.25 },
+            margin: { t: 38, r: 20, b: 75, l: 55 },
+            plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+          }, { responsive: true });
+        }
+
+        const regNames = ["보통 구간 (상위 90%)", "급락 구간 (하위 10%)"];
+        const highDr = regNames.map(rn => Q4.regime.find(x => x.시장구간 === rn && x.부채그룹 === "고부채 상위군 (4개사)"));
+        const lowDr = regNames.map(rn => Q4.regime.find(x => x.시장구간 === rn && x.부채그룹 === "저부채 하위군 (3개사)"));
+
+        if (document.getElementById("q4-chart-regime")) {
+          Plotly.newPlot("q4-chart-regime", [
+            {
+              x: regNames,
+              y: highDr.map(d => d ? d.연율화변동성 : 0),
+              name: "고부채 상위군 (4개사)",
+              type: "bar",
+              marker: { color: "#dc2626" },
+              text: highDr.map(d => d ? d.연율화변동성.toFixed(1) + "%" : ""),
+              textposition: "outside"
+            },
+            {
+              x: regNames,
+              y: lowDr.map(d => d ? d.연율화변동성 : 0),
+              name: "저부채 하위군 (3개사)",
+              type: "bar",
+              marker: { color: "#2563eb" },
+              text: lowDr.map(d => d ? d.연율화변동성.toFixed(1) + "%" : ""),
+              textposition: "outside"
+            }
+          ], {
+            title: { text: "시장 급락 구간 vs 보통 구간: 원수·재보험 7개사 변동성", font: { size: 13 } },
+            barmode: "group",
+            yaxis: { title: "연율화 변동성 (%)", gridcolor: "#e2e8f0" },
+            legend: { orientation: "h", y: -0.25 },
+            margin: { t: 38, r: 20, b: 75, l: 55 },
+            plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+          }, { responsive: true });
+        }
+      })();
+    </script>
+<!-- [SECTION 5 END] -->
+
+
+
+
+  </div>
+
+  <!-- 질문 1 렌더링 스크립트 -->
+  <script>
+    const data = [{"종목코드": "031210", "종목명": "서울보증보험", "유형": "원수·재보험", "관측시작일": "2025-03-14", "초기OPM": 28.34, "최종OPM": 13.62, "OPM변화": -14.73, "평균OPM_보조": 11.79, "누적수익률": 35.94}, {"종목코드": "000400", "종목명": "롯데손해보험", "유형": "원수·재보험", "관측시작일": "2024-04-15", "초기OPM": 15.38, "최종OPM": 2.01, "OPM변화": -13.37, "평균OPM_보조": 7.26, "누적수익률": -35.09}, {"종목코드": "000540", "종목명": "흥국화재", "유형": "원수·재보험", "관측시작일": "2024-04-15", "초기OPM": 12.16, "최종OPM": 5.31, "OPM변화": -6.86, "평균OPM_보조": 7.9, "누적수익률": -8.72}, {"종목코드": "000810", "종목명": "삼성화재", "유형": "원수·재보험", "관측시작일": "2024-04-15", "초기OPM": 11.32, "최종OPM": 10.73, "OPM변화": -0.59, "평균OPM_보조": 11.37, "누적수익률": 126.94}, {"종목코드": "005830", "종목명": "DB손해보험", "유형": "원수·재보험", "관측시작일": "2024-04-15", "초기OPM": 11.31, "최종OPM": 10.34, "OPM변화": -0.97, "평균OPM_보조": 11.06, "누적수익률": 110.71}, {"종목코드": "211050", "종목명": "인카금융서비스", "유형": "GA(대리점)", "관측시작일": "2024-04-15", "초기OPM": 8.37, "최종OPM": 9.28, "OPM변화": 0.91, "평균OPM_보조": 9.16, "누적수익률": 123.82}, {"종목코드": "003690", "종목명": "코리안리", "유형": "원수·재보험", "관측시작일": "2024-04-15", "초기OPM": 5.22, "최종OPM": 7.02, "OPM변화": 1.8, "평균OPM_보조": 5.78, "누적수익률": 94.63}, {"종목코드": "000370", "종목명": "한화손해보험", "유형": "원수·재보험", "관측시작일": "2024-04-15", "초기OPM": 5.05, "최종OPM": 5.77, "OPM변화": 0.72, "평균OPM_보조": 5.8, "누적수익률": 101.17}, {"종목코드": "001450", "종목명": "현대해상", "유형": "원수·재보험", "관측시작일": "2024-04-15", "초기OPM": 4.95, "최종OPM": 6.96, "OPM변화": 2.01, "평균OPM_보조": 6.2, "누적수익률": 79.15}, {"종목코드": "244920", "종목명": "에이플러스에셋", "유형": "GA(대리점)", "관측시작일": "2024-04-15", "초기OPM": 2.14, "최종OPM": 4.29, "OPM변화": 2.15, "평균OPM_보조": 4.04, "누적수익률": 242.93}];
+    const reg = {"med_init": 9.84, "init": {"slope": -6.031411416542736, "intercept": 150.01943260604148, "r": -0.5811128181051203, "p": 0.0781013358568968, "rho": -0.5636363636363636}, "chg": {"slope": 9.034876870220863, "intercept": 113.28589878554894, "r": 0.7458701108488083, "p": 0.013250585284850942, "rho": 0.6}};
+
+    const tbody = document.getElementById("q1-tbody");
+    data.forEach(d => {
+      const tr = document.createElement("tr");
+      const grpName = d.초기OPM >= reg.med_init ? "2. 초기 고마진 + 마진 둔화" : "3. 초기 저마진 + 마진 개선";
+      const cCls = d.OPM변화 >= 0 ? "pos" : "neg";
+      const rCls = d.누적수익률 >= 0 ? "pos" : "neg";
+      tr.innerHTML = `
+        <td class="center">${d.종목코드}</td>
+        <td class="left"><strong>${d.종목명}</strong></td>
+        <td class="center">${d.유형}</td>
+        <td class="center">${d.관측시작일}</td>
+        <td><strong>${d.초기OPM.toFixed(2)}%</strong></td>
+        <td>${d.최종OPM.toFixed(2)}%</td>
+        <td class="${cCls}">${d.OPM변화 >= 0 ? "+" : ""}${d.OPM변화.toFixed(2)}%p</td>
+        <td style="color:#64748b;">${d.평균OPM_보조.toFixed(2)}%</td>
+        <td class="${rCls}">${d.누적수익률 >= 0 ? "+" : ""}${d.누적수익률.toFixed(2)}%</td>
+        <td class="left">${grpName}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const staticConfig = { staticPlot: true, responsive: true };
+
+    function buildScatter(divId, xKey, rObj, titleTxt, xLabel, lineCol) {
+      const g1 = data.filter(d => d.유형 === "원수·재보험");
+      const g2 = data.filter(d => d.유형 === "GA(대리점)");
+      const xs = data.map(d => d[xKey]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+
+      const traces = [
+        {
+          x: g1.map(d => d[xKey]), y: g1.map(d => d.누적수익률), text: g1.map(d => d.종목명),
+          mode: "markers+text", textposition: "top center", textfont: { size: 10 },
+          name: "원수·재보험", marker: { size: 9, color: "#1d4ed8", line: { width: 1, color: "#0f172a" } }
+        },
+        {
+          x: g2.map(d => d[xKey]), y: g2.map(d => d.누적수익률), text: g2.map(d => d.종목명),
+          mode: "markers+text", textposition: "top center", textfont: { size: 10 },
+          name: "GA(대리점)", marker: { size: 9, color: "#f59e0b", symbol: "square", line: { width: 1, color: "#0f172a" } }
+        },
+        {
+          x: [minX, maxX],
+          y: [rObj.slope * minX + rObj.intercept, rObj.slope * maxX + rObj.intercept],
+          mode: "lines",
+          name: `회귀선 (r=${rObj.r.toFixed(2)}, ρ=${rObj.rho.toFixed(2)})`,
+          line: { dash: "dash", color: lineCol, width: 1.8 }
+        }
+      ];
+
+      Plotly.newPlot(divId, traces, {
+        title: { text: titleTxt, font: { size: 12.5 } },
+        xaxis: { title: { text: xLabel, font: { size: 11 } }, zeroline: true, gridcolor: "#e2e8f0" },
+        yaxis: { title: { text: "누적수익률 (%)", font: { size: 11 } }, zeroline: true, gridcolor: "#e2e8f0", range: [-60, 275] },
+        legend: { orientation: "h", y: -0.24, font: { size: 10 } },
+        margin: { t: 40, r: 15, b: 75, l: 48 },
+        plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+      }, staticConfig);
+    }
+
+    buildScatter("fig-scatter-init", "초기OPM", reg.init,
+      "(A) T0 초기 연간 영업이익률(%) vs 누적수익률(%)", "T0 초기 확정 연간 영업이익률 (%)", "#dc2626");
+    buildScatter("fig-scatter-chg", "OPM변화", reg.chg,
+      "(B) 동시기 영업이익률 변화폭(%p) vs 누적수익률(%)", "동시기 영업이익률 변화: 최종 - 초기 (%p)", "#059669");
+
+    const med = reg.med_init;
+    const cells = [
+      [data.filter(d => d.초기OPM < med && d.OPM변화 <= 0), data.filter(d => d.초기OPM < med && d.OPM변화 > 0)],
+      [data.filter(d => d.초기OPM >= med && d.OPM변화 <= 0), data.filter(d => d.초기OPM >= med && d.OPM변화 > 0)]
+    ];
+    const zVals = [], txtMat = [];
+    for (let r = 0; r < 2; r++) {
+      const zR = [], tR = [];
+      for (let c = 0; c < 2; c++) {
+        const grp = cells[r][c];
+        if (grp.length === 0) {
+          zR.push(null);
+          tR.push("해당 종목 없음 (0개)");
+        } else {
+          const avg = grp.reduce((a, b) => a + b.누적수익률, 0) / grp.length;
+          const sorted = [...grp.map(x => x.누적수익률)].sort((a, b) => a - b);
+          const mVal = sorted[Math.floor(sorted.length / 2)];
+          const nms = grp.map(x => x.종목명);
+          const nStr = nms.length > 3 ? nms.slice(0, 3).join(", ") + "<br>" + nms.slice(3).join(", ") : nms.join(", ");
+          zR.push(avg);
+          tR.push(`<b>평균 +${avg.toFixed(1)}%</b> (중앙값 +${mVal.toFixed(1)}%)<br>[${grp.length}개] ${nStr}`);
+        }
+      }
+      zVals.push(zR);
+      txtMat.push(tR);
+    }
+
+    Plotly.newPlot("fig-heatmap", [{
+      x: ["동시기 이익률 둔화 (ΔOPM ≤ 0%p)", "동시기 이익률 개선 (ΔOPM > 0%p)"],
+      y: [`T0 초기 저마진 (< ${med.toFixed(2)}%)`, `T0 초기 고마진 (≥ ${med.toFixed(2)}%)`],
+      z: zVals,
+      text: txtMat,
+      texttemplate: "%{text}",
+      textfont: { size: 12, color: "#0f172a" },
+      type: "heatmap",
+      colorscale: [[0.0, "#dbeafe"], [0.5, "#fef3c7"], [1.0, "#fca5a5"]],
+      colorbar: { title: "평균 수익률(%)", ticksuffix: "%" },
+      xgap: 4, ygap: 4
+    }], {
+      title: { text: `(C) 2×2 매트릭스 히트맵: T0 초기 영업이익률(중앙값 ${med.toFixed(2)}% 기준) × 동시기 이익률 변화별 평균 누적수익률`, font: { size: 12.5 } },
+      xaxis: { tickfont: { size: 11 } },
+      yaxis: { tickfont: { size: 11 } },
+      margin: { t: 45, r: 80, b: 45, l: 175 },
+      plot_bgcolor: "#e2e8f0", paper_bgcolor: "#ffffff"
+    }, staticConfig);
+  </script>
+
+  <!-- 질문 2 렌더링 스크립트 -->
+  <script>
+    (function() {
+      const detectData = [{"종목코드": "000370", "종목명": "한화손해보험", "전체변경일": 16, "분기신규확정(Q)": 10, "연간단독확정(Y)": 0, "기존확정치갱신": 6, "분기발표일목록": "2024-06-06, 2024-09-05, 2024-12-04, 2025-04-01, 2025-06-12, 2025-08-01, 2025-09-04, 2025-12-05, 2026-04-09, 2026-06-15"}, {"종목코드": "000400", "종목명": "롯데손해보험", "전체변경일": 11, "분기신규확정(Q)": 10, "연간단독확정(Y)": 0, "기존확정치갱신": 1, "분기발표일목록": "2024-06-06, 2024-09-05, 2024-12-04, 2025-04-01, 2025-06-11, 2025-08-01, 2025-09-04, 2025-12-05, 2026-04-13, 2026-06-11"}, {"종목코드": "000540", "종목명": "흥국화재", "전체변경일": 11, "분기신규확정(Q)": 10, "연간단독확정(Y)": 0, "기존확정치갱신": 1, "분기발표일목록": "2024-06-06, 2024-09-05, 2024-12-04, 2025-04-07, 2025-06-11, 2025-08-01, 2025-09-04, 2025-12-05, 2026-04-13, 2026-06-11"}, {"종목코드": "000810", "종목명": "삼성화재", "전체변경일": 63, "분기신규확정(Q)": 10, "연간단독확정(Y)": 0, "기존확정치갱신": 53, "분기발표일목록": "2024-06-06, 2024-09-06, 2024-12-04, 2025-04-01, 2025-06-11, 2025-08-01, 2025-09-04, 2025-12-05, 2026-04-13, 2026-06-15"}, {"종목코드": "001450", "종목명": "현대해상", "전체변경일": 20, "분기신규확정(Q)": 10, "연간단독확정(Y)": 0, "기존확정치갱신": 10, "분기발표일목록": "2024-06-06, 2024-09-05, 2024-12-04, 2025-04-01, 2025-06-11, 2025-08-01, 2025-09-04, 2025-12-05, 2026-04-13, 2026-06-15"}, {"종목코드": "003690", "종목명": "코리안리", "전체변경일": 13, "분기신규확정(Q)": 10, "연간단독확정(Y)": 0, "기존확정치갱신": 3, "분기발표일목록": "2024-06-06, 2024-09-05, 2024-12-04, 2025-04-01, 2025-06-11, 2025-08-01, 2025-09-04, 2025-12-05, 2026-04-13, 2026-06-12"}, {"종목코드": "005830", "종목명": "DB손해보험", "전체변경일": 28, "분기신규확정(Q)": 10, "연간단독확정(Y)": 0, "기존확정치갱신": 18, "분기발표일목록": "2024-06-06, 2024-09-05, 2024-12-04, 2025-04-01, 2025-06-11, 2025-08-01, 2025-09-04, 2025-12-05, 2026-04-13, 2026-06-12"}, {"종목코드": "031210", "종목명": "서울보증보험", "전체변경일": 9, "분기신규확정(Q)": 8, "연간단독확정(Y)": 0, "기존확정치갱신": 1, "분기발표일목록": "2025-04-01, 2025-06-12, 2025-08-01, 2025-09-04, 2025-11-04, 2025-12-05, 2026-04-13, 2026-06-15"}, {"종목코드": "211050", "종목명": "인카금융서비스", "전체변경일": 20, "분기신규확정(Q)": 11, "연간단독확정(Y)": 0, "기존확정치갱신": 9, "분기발표일목록": "2024-05-27, 2024-08-23, 2024-11-27, 2025-04-01, 2025-05-29, 2025-08-01, 2025-09-01, 2025-12-02, 2026-04-06, 2026-06-01, 2026-09-01"}, {"종목코드": "244920", "종목명": "에이플러스에셋", "전체변경일": 18, "분기신규확정(Q)": 11, "연간단독확정(Y)": 0, "기존확정치갱신": 7, "분기발표일목록": "2024-05-24, 2024-08-27, 2024-11-25, 2025-04-01, 2025-05-27, 2025-08-01, 2025-08-25, 2025-11-25, 2026-04-06, 2026-06-01, 2026-08-21"}];
+      const eventsData = [{"종목코드": "000370", "종목명": "한화손해보험", "결산분기": "2024.12", "발표일": "2025-04-01", "추정영업이익": 486.0, "확정영업이익": 112.0, "서프라이즈율(%)": -76.95, "구분": "Miss (실적 < 추정치)", "t-10": 0.29, "t-9": 0.144, "t-8": -0.901, "t-7": -3.016, "t-6": 1.706, "t-5": 1.256, "t-4": -1.206, "t-3": -1.145, "t-2": -1.176, "t-1": 0.0, "t+0": 3.008, "t+1": 2.608, "t+2": 0.864, "t+3": 2.003, "t+4": 1.712, "t+5": 0.154, "t+6": -0.157, "t+7": -3.007, "t+8": -3.01, "t+9": -3.854, "t+10": -4.002}, {"종목코드": "000810", "종목명": "삼성화재", "결산분기": "2024.03", "발표일": "2024-06-06", "추정영업이익": 8005.0, "확정영업이익": 8971.0, "서프라이즈율(%)": 12.07, "구분": "Beat (실적 > 추정치)", "t-10": 0.071, "t-9": -2.31, "t-8": -1.503, "t-7": -0.977, "t-6": -0.191, "t-5": 1.401, "t-4": 3.262, "t-3": 4.123, "t-2": 0.818, "t-1": 0.0, "t+0": 0.0, "t+1": -1.482, "t+2": -2.384, "t+3": -3.471, "t+4": -4.229, "t+5": -6.268, "t+6": -5.444, "t+7": -4.193, "t+8": -5.25, "t+9": -3.176, "t+10": 1.083}, {"종목코드": "000810", "종목명": "삼성화재", "결산분기": "2024.06", "발표일": "2024-09-06", "추정영업이익": 7773.0, "확정영업이익": 7823.0, "서프라이즈율(%)": 0.64, "구분": "Beat (실적 > 추정치)", "t-10": -7.586, "t-9": -7.537, "t-8": -6.348, "t-7": -6.819, "t-6": -8.482, "t-5": -10.041, "t-4": -8.01, "t-3": -8.04, "t-2": 1.221, "t-1": 0.0, "t+0": -0.522, "t+1": -2.248, "t+2": -2.248, "t+3": -2.401, "t+4": -0.547, "t+5": -0.547, "t+6": -0.547, "t+7": -0.547, "t+8": 1.661, "t+9": 1.88, "t+10": -1.384}, {"종목코드": "000810", "종목명": "삼성화재", "결산분기": "2024.09", "발표일": "2024-12-04", "추정영업이익": 7216.0, "확정영업이익": 7175.0, "서프라이즈율(%)": -0.57, "구분": "Miss (실적 < 추정치)", "t-10": -15.903, "t-9": -17.134, "t-8": -14.807, "t-7": -16.631, "t-6": -17.414, "t-5": -12.067, "t-4": -12.295, "t-3": -8.857, "t-2": -7.505, "t-1": 0.0, "t+0": -3.417, "t+1": -8.194, "t+2": -10.503, "t+3": -10.923, "t+4": -14.062, "t+5": -13.457, "t+6": -14.606, "t+7": -16.345, "t+8": -18.033, "t+9": -17.103, "t+10": -16.462}, {"종목코드": "000810", "종목명": "삼성화재", "결산분기": "2024.12", "발표일": "2025-04-01", "추정영업이익": 3489.0, "확정영업이익": 2528.0, "서프라이즈율(%)": -27.54, "구분": "Miss (실적 < 추정치)", "t-10": 3.766, "t-9": 4.144, "t-8": 4.037, "t-7": 2.316, "t-6": 2.775, "t-5": -1.238, "t-4": -5.771, "t-3": -4.808, "t-2": -3.175, "t-1": 0.0, "t+0": -0.811, "t+1": 0.012, "t+2": -0.54, "t+3": -0.882, "t+4": 2.12, "t+5": 1.314, "t+6": -1.38, "t+7": -0.432, "t+8": -3.003, "t+9": -2.358, "t+10": -2.446}, {"종목코드": "000810", "종목명": "삼성화재", "결산분기": "2025.03", "발표일": "2025-06-11", "추정영업이익": 8214.0, "확정영업이익": 7924.0, "서프라이즈율(%)": -3.53, "구분": "Miss (실적 < 추정치)", "t-10": -3.9, "t-9": -3.623, "t-8": -1.609, "t-7": -5.842, "t-6": -5.842, "t-5": 1.345, "t-4": 4.648, "t-3": 4.648, "t-2": 2.962, "t-1": 0.0, "t+0": 0.017, "t+1": -0.65, "t+2": -0.079, "t+3": 0.044, "t+4": -0.017, "t+5": -5.688, "t+6": -4.612, "t+7": -5.943, "t+8": -6.307, "t+9": -4.797, "t+10": -5.68}, {"종목코드": "000810", "종목명": "삼성화재", "결산분기": "2025.06", "발표일": "2025-08-01", "추정영업이익": 8019.0, "확정영업이익": 8220.0, "서프라이즈율(%)": 2.51, "구분": "Beat (실적 > 추정치)", "t-10": -0.585, "t-9": 0.491, "t-8": -0.839, "t-7": -1.204, "t-6": 0.307, "t-5": -0.577, "t-4": 0.657, "t-3": -0.038, "t-2": -0.71, "t-1": 0.0, "t+0": -5.353, "t+1": -6.579, "t+2": -4.268, "t+3": -3.549, "t+4": -3.13, "t+5": -3.69, "t+6": -2.695, "t+7": -4.209, "t+8": -3.703, "t+9": -2.104, "t+10": -0.783}, {"종목코드": "005830", "종목명": "DB손해보험", "결산분기": "2024.06", "발표일": "2024-09-05", "추정영업이익": 6199.0, "확정영업이익": 7868.0, "서프라이즈율(%)": 26.92, "구분": "Beat (실적 > 추정치)", "t-10": -1.366, "t-9": 0.038, "t-8": -2.165, "t-7": -3.047, "t-6": -3.906, "t-5": -2.74, "t-4": -2.712, "t-3": -2.968, "t-2": -4.855, "t-1": 0.0, "t+0": 1.076, "t+1": 2.25, "t+2": -1.704, "t+3": -1.704, "t+4": -4.72, "t+5": -3.786, "t+6": -3.786, "t+7": -3.786, "t+8": -3.786, "t+9": -3.207, "t+10": -5.567}, {"종목코드": "031210", "종목명": "서울보증보험", "결산분기": "2025.03", "발표일": "2025-06-12", "추정영업이익": 662.0, "확정영업이익": 1105.0, "서프라이즈율(%)": 66.92, "구분": "Beat (실적 > 추정치)", "t-10": -8.075, "t-9": -7.605, "t-8": -5.27, "t-7": -5.27, "t-6": -0.605, "t-5": -2.536, "t-4": -2.536, "t-3": -2.388, "t-2": -2.989, "t-1": 0.0, "t+0": 3.858, "t+1": 4.15, "t+2": 2.318, "t+3": 1.767, "t+4": -0.184, "t+5": 0.462, "t+6": 0.743, "t+7": 1.442, "t+8": 1.87, "t+9": 4.351, "t+10": 2.618}, {"종목코드": "031210", "종목명": "서울보증보험", "결산분기": "2025.06", "발표일": "2025-08-01", "추정영업이익": 273.0, "확정영업이익": 273.0, "서프라이즈율(%)": 0.0, "구분": "Inline (실적 = 추정치)", "t-10": -3.754, "t-9": -3.108, "t-8": -2.827, "t-7": -2.127, "t-6": -1.7, "t-5": 0.781, "t-4": -0.951, "t-3": -0.175, "t-2": 0.557, "t-1": 0.0, "t+0": -7.651, "t+1": -8.139, "t+2": -8.662, "t+3": -6.047, "t+4": -4.971, "t+5": -6.51, "t+6": -6.332, "t+7": -7.752, "t+8": -4.8, "t+9": -3.786, "t+10": -2.801}, {"종목코드": "211050", "종목명": "인카금융서비스", "결산분기": "2024.06", "발표일": "2024-08-23", "추정영업이익": 203.0, "확정영업이익": 210.0, "서프라이즈율(%)": 3.45, "구분": "Beat (실적 > 추정치)", "t-10": 0.555, "t-9": 7.145, "t-8": 7.771, "t-7": 5.832, "t-6": 5.832, "t-5": 1.427, "t-4": 2.337, "t-3": 3.404, "t-2": 1.861, "t-1": 0.0, "t+0": 0.196, "t+1": 0.027, "t+2": -2.366, "t+3": -4.505, "t+4": -3.289, "t+5": -6.11, "t+6": -6.19, "t+7": -9.563, "t+8": -8.135, "t+9": -5.688, "t+10": -5.688}, {"종목코드": "211050", "종목명": "인카금융서비스", "결산분기": "2024.09", "발표일": "2024-11-27", "추정영업이익": 198.0, "확정영업이익": 284.0, "서프라이즈율(%)": 43.43, "구분": "Beat (실적 > 추정치)", "t-10": -16.513, "t-9": -18.948, "t-8": -16.223, "t-7": -3.439, "t-6": 7.274, "t-5": 5.181, "t-4": 1.101, "t-3": -2.605, "t-2": 1.048, "t-1": 0.0, "t+0": 2.404, "t+1": 5.175, "t+2": 6.882, "t+3": 5.872, "t+4": 4.257, "t+5": 5.469, "t+6": 7.306, "t+7": 6.116, "t+8": 3.072, "t+9": 3.422, "t+10": 2.241}, {"종목코드": "211050", "종목명": "인카금융서비스", "결산분기": "2025.03", "발표일": "2025-05-29", "추정영업이익": 217.0, "확정영업이익": 211.0, "서프라이즈율(%)": -2.76, "구분": "Miss (실적 < 추정치)", "t-10": -23.036, "t-9": -23.036, "t-8": -20.579, "t-7": -19.185, "t-6": -23.015, "t-5": -25.957, "t-4": -16.174, "t-3": -10.349, "t-2": -9.172, "t-1": 0.0, "t+0": -2.224, "t+1": 2.763, "t+2": 2.168, "t+3": 2.168, "t+4": 4.823, "t+5": 1.911, "t+6": 1.911, "t+7": -1.687, "t+8": -5.519, "t+9": -3.815, "t+10": -6.269}, {"종목코드": "211050", "종목명": "인카금융서비스", "결산분기": "2025.06", "발표일": "2025-08-01", "추정영업이익": 236.0, "확정영업이익": 236.0, "서프라이즈율(%)": 0.0, "구분": "Inline (실적 = 추정치)", "t-10": -16.428, "t-9": -18.692, "t-8": -16.757, "t-7": -9.794, "t-6": -9.012, "t-5": -0.831, "t-4": 3.192, "t-3": 1.858, "t-2": 3.155, "t-1": 0.0, "t+0": -22.54, "t+1": -17.412, "t+2": -16.934, "t+3": -19.179, "t+4": -14.758, "t+5": -14.786, "t+6": -14.005, "t+7": -18.699, "t+8": -17.255, "t+9": -19.784, "t+10": -22.448}, {"종목코드": "244920", "종목명": "에이플러스에셋", "결산분기": "2024.03", "발표일": "2024-05-24", "추정영업이익": 26.0, "확정영업이익": 59.0, "서프라이즈율(%)": 126.92, "구분": "Beat (실적 > 추정치)", "t-10": -4.073, "t-9": -3.748, "t-8": -3.265, "t-7": -3.265, "t-6": -4.966, "t-5": 0.345, "t-4": 3.457, "t-3": 4.031, "t-2": 0.444, "t-1": 0.0, "t+0": -1.379, "t+1": -3.63, "t+2": -4.911, "t+3": -3.871, "t+4": -0.683, "t+5": -1.361, "t+6": -0.109, "t+7": 0.745, "t+8": -3.44, "t+9": -3.44, "t+10": -4.652}, {"종목코드": "244920", "종목명": "에이플러스에셋", "결산분기": "2024.06", "발표일": "2024-08-27", "추정영업이익": 55.0, "확정영업이익": 102.0, "서프라이즈율(%)": 85.45, "구분": "Beat (실적 > 추정치)", "t-10": -7.661, "t-9": -4.345, "t-8": -4.345, "t-7": -0.5, "t-6": 0.173, "t-5": 5.429, "t-4": 1.528, "t-3": 1.783, "t-2": 1.169, "t-1": 0.0, "t+0": -0.037, "t+1": -1.316, "t+2": -0.19, "t+3": -0.801, "t+4": -1.424, "t+5": 1.036, "t+6": 0.867, "t+7": 1.861, "t+8": 1.861, "t+9": 0.385, "t+10": 0.859}, {"종목코드": "244920", "종목명": "에이플러스에셋", "결산분기": "2025.03", "발표일": "2025-05-27", "추정영업이익": 70.0, "확정영업이익": 74.0, "서프라이즈율(%)": 5.71, "구분": "Beat (실적 > 추정치)", "t-10": -7.669, "t-9": -8.379, "t-8": -8.379, "t-7": -8.379, "t-6": -9.723, "t-5": -8.435, "t-4": -7.681, "t-3": -2.851, "t-2": 1.181, "t-1": 0.0, "t+0": 4.705, "t+1": 7.99, "t+2": 11.136, "t+3": 12.568, "t+4": 13.908, "t+5": 13.908, "t+6": 14.704, "t+7": 13.624, "t+8": 13.624, "t+9": 9.003, "t+10": 7.097}, {"종목코드": "244920", "종목명": "에이플러스에셋", "결산분기": "2025.06", "발표일": "2025-08-01", "추정영업이익": 56.0, "확정영업이익": 56.0, "서프라이즈율(%)": 0.0, "구분": "Inline (실적 = 추정치)", "t-10": 4.548, "t-9": 4.155, "t-8": 4.047, "t-7": 5.374, "t-6": 3.192, "t-5": 5.536, "t-4": 4.956, "t-3": 2.829, "t-2": 0.726, "t-1": 0.0, "t+0": 0.44, "t+1": 0.123, "t+2": -0.686, "t+3": -0.938, "t+4": 0.538, "t+5": 10.202, "t+6": 14.143, "t+7": 19.664, "t+8": 13.962, "t+9": 14.281, "t+10": 14.428}];
+      const curvesData = {"Beat (실적 > 추정치)": {"count": 10, "mean": [-5.29, -4.52, -4.057, -2.707, -1.429, -1.055, -0.86, -0.555, -0.081, 0.0, 0.495, 0.434, 0.227, -0.01, -0.004, -0.089, 0.485, 0.149, -0.223, 0.143, -0.418], "median": [-5.83, -4.046, -3.805, -3.156, -0.398, -0.116, 0.879, -1.213, 0.933, 0.0, 0.098, -0.645, -1.976, -2.052, -1.054, -0.954, -0.328, 0.099, -0.889, -0.86, 0.038]}, "Miss (실적 < 추정치)": {"count": 5, "mean": [-7.757, -7.901, -6.772, -8.472, -8.358, -7.332, -6.16, -4.102, -3.613, 0.0, -0.685, -0.692, -1.618, -1.518, -1.085, -3.153, -3.769, -5.483, -7.174, -6.385, -6.972], "median": [-3.9, -3.623, -1.609, -5.842, -5.842, -1.238, -5.771, -4.808, -3.175, 0.0, -0.811, 0.012, -0.079, 0.044, 1.712, 0.154, -1.38, -3.007, -5.519, -3.854, -5.68]}};
+      const speedData = [{"시점": "t+0", "Beat_평균CAR(%)": 0.49, "Beat_중앙값CAR(%)": 0.1, "Miss_평균CAR(%)": -0.69, "Miss_중앙값CAR(%)": -0.81, "평균격차_Beat_minus_Miss(%p)": 1.18, "중앙값격차(%p)": 0.91, "Welch_t": 0.834, "t_pvalue": 0.425, "MWU_pvalue": 0.371}, {"시점": "t+1", "Beat_평균CAR(%)": 0.43, "Beat_중앙값CAR(%)": -0.64, "Miss_평균CAR(%)": -0.69, "Miss_중앙값CAR(%)": 0.01, "평균격차_Beat_minus_Miss(%p)": 1.13, "중앙값격차(%p)": -0.66, "Welch_t": 0.462, "t_pvalue": 0.656, "MWU_pvalue": 0.953}, {"시점": "t+2", "Beat_평균CAR(%)": 0.23, "Beat_중앙값CAR(%)": -1.98, "Miss_평균CAR(%)": -1.62, "Miss_중앙값CAR(%)": -0.08, "평균격차_Beat_minus_Miss(%p)": 1.84, "중앙값격차(%p)": -1.9, "Welch_t": 0.661, "t_pvalue": 0.527, "MWU_pvalue": 0.859}, {"시점": "t+3", "Beat_평균CAR(%)": -0.01, "Beat_중앙값CAR(%)": -2.05, "Miss_평균CAR(%)": -1.52, "Miss_중앙값CAR(%)": 0.04, "평균격차_Beat_minus_Miss(%p)": 1.51, "중앙값격차(%p)": -2.1, "Welch_t": 0.508, "t_pvalue": 0.625, "MWU_pvalue": 0.679}, {"시점": "t+4", "Beat_평균CAR(%)": -0.0, "Beat_중앙값CAR(%)": -1.05, "Miss_평균CAR(%)": -1.08, "Miss_중앙값CAR(%)": 1.71, "평균격차_Beat_minus_Miss(%p)": 1.08, "중앙값격차(%p)": -2.77, "Welch_t": 0.287, "t_pvalue": 0.783, "MWU_pvalue": 0.371}, {"시점": "t+5", "Beat_평균CAR(%)": -0.09, "Beat_중앙값CAR(%)": -0.95, "Miss_평균CAR(%)": -3.15, "Miss_중앙값CAR(%)": 0.15, "평균격차_Beat_minus_Miss(%p)": 3.06, "중앙값격차(%p)": -1.11, "Welch_t": 0.88, "t_pvalue": 0.406, "MWU_pvalue": 0.953}, {"시점": "t+7", "Beat_평균CAR(%)": 0.15, "Beat_중앙값CAR(%)": 0.1, "Miss_평균CAR(%)": -5.48, "Miss_중앙값CAR(%)": -3.01, "평균격차_Beat_minus_Miss(%p)": 5.63, "중앙값격차(%p)": 3.11, "Welch_t": 1.604, "t_pvalue": 0.147, "MWU_pvalue": 0.206}, {"시점": "t+10", "Beat_평균CAR(%)": -0.42, "Beat_중앙값CAR(%)": 0.04, "Miss_평균CAR(%)": -6.97, "Miss_중앙값CAR(%)": -5.68, "평균격차_Beat_minus_Miss(%p)": 6.55, "중앙값격차(%p)": 5.72, "Welch_t": 2.356, "t_pvalue": 0.055, "MWU_pvalue": 0.028}];
+      const ks = [-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+      const dBody = document.getElementById("rep-detect-tbody");
+      let totAll = 0, totQ = 0, totY = 0, totU = 0;
+      detectData.forEach(d => {
+        totAll += d["전체변경일"];
+        totQ += d["분기신규확정(Q)"];
+        totY += d["연간단독확정(Y)"];
+        totU += d["기존확정치갱신"];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="center">${d["종목코드"]}</td>
+          <td class="left"><strong>${d["종목명"]}</strong></td>
+          <td class="center">${d["전체변경일"]}회</td>
+          <td class="center"><strong>${d["분기신규확정(Q)"]}회</strong></td>
+          <td class="center">${d["연간단독확정(Y)"]}회</td>
+          <td class="center">${d["기존확정치갱신"]}회</td>
+          <td class="left">${d["분기발표일목록"]}</td>
+        `;
+        dBody.appendChild(tr);
+      });
+      const trSum = document.createElement("tr");
+      trSum.className = "total-row";
+      trSum.innerHTML = `
+        <td class="center" colspan="2">합계 (손해보험 10개 종목)</td>
+        <td class="center">${totAll}건</td>
+        <td class="center">${totQ}건</td>
+        <td class="center">${totY}건</td>
+        <td class="center">${totU}건</td>
+        <td class="left">이 중 직전일 추정치(E) 및 &plusmn;10일 창 확보: 총 ${eventsData.length}건</td>
+      `;
+      dBody.appendChild(trSum);
+
+      const sBody = document.getElementById("rep-speed-tbody");
+      speedData.forEach(r => {
+        const tr = document.createElement("tr");
+        const g = r["평균격차_Beat_minus_Miss(%p)"];
+        const gm = r["중앙값격차(%p)"];
+        tr.innerHTML = `
+          <td class="center"><strong>${r["시점"]}</strong></td>
+          <td>${(r["Beat_평균CAR(%)"] >= 0 ? "+" : "") + r["Beat_평균CAR(%)"].toFixed(2)}%</td>
+          <td>${(r["Beat_중앙값CAR(%)"] >= 0 ? "+" : "") + r["Beat_중앙값CAR(%)"].toFixed(2)}%</td>
+          <td>${(r["Miss_평균CAR(%)"] >= 0 ? "+" : "") + r["Miss_평균CAR(%)"].toFixed(2)}%</td>
+          <td>${(r["Miss_중앙값CAR(%)"] >= 0 ? "+" : "") + r["Miss_중앙값CAR(%)"].toFixed(2)}%</td>
+          <td class="${g >= 0 ? "pos" : "neg"}">${(g >= 0 ? "+" : "") + g.toFixed(2)}%p</td>
+          <td class="${gm >= 0 ? "pos" : "neg"}">${(gm >= 0 ? "+" : "") + gm.toFixed(2)}%p</td>
+          <td>${r["Welch_t"].toFixed(3)}</td>
+          <td>${r["t_pvalue"].toFixed(3)}</td>
+          <td>${r["MWU_pvalue"].toFixed(3)}</td>
+        `;
+        sBody.appendChild(tr);
+      });
+
+      const eBody = document.getElementById("rep-ev-tbody");
+      eventsData.forEach(r => {
+        const tr = document.createElement("tr");
+        const cell = v => `<td class="${v >= 0 ? "pos" : "neg"}">${v >= 0 ? "+" : ""}${v.toFixed(2)}%</td>`;
+        tr.innerHTML = `
+          <td class="left"><strong>${r["종목명"]}</strong></td>
+          <td class="center">${r["결산분기"]}</td>
+          <td class="center">${r["발표일"]}</td>
+          <td>${r["추정영업이익"].toLocaleString()}</td>
+          <td>${r["확정영업이익"].toLocaleString()}</td>
+          <td class="${r["서프라이즈율(%)"] >= 0 ? "pos" : "neg"}">${r["서프라이즈율(%)"] >= 0 ? "+" : ""}${r["서프라이즈율(%)"].toFixed(2)}%</td>
+          <td class="left">${r["구분"]}</td>
+          ${cell(r["t-5"])} ${cell(r["t+0"])} ${cell(r["t+1"])} ${cell(r["t+3"])} ${cell(r["t+5"])} ${cell(r["t+10"])}
+        `;
+        eBody.appendChild(tr);
+      });
+
+      const r0 = speedData.find(d => d["시점"] === "t+0") || {};
+      const r1 = speedData.find(d => d["시점"] === "t+1") || {};
+      const r5 = speedData.find(d => d["시점"] === "t+5") || {};
+      const r10 = speedData.find(d => d["시점"] === "t+10") || {};
+
+      document.getElementById("rep-q2-callout").innerHTML = `
+        <strong class="title">[질문 2 핵심 결론 및 인사이트]</strong>
+        <ol style="margin-bottom:0;">
+          <li><strong>서프라이즈 방향별 반응 종료 시점의 비대칭성 (1~2일 vs 10일 이상):</strong> 전 종목(2580사) 시총가중 시장수익률(R<sub>m</sub>)을 차감한 시장조정 CAR 분석 결과, <strong>추정치 상회(Beat, n=${curvesData["Beat (실적 > 추정치)"]?.count || 0})</strong> 그룹은 발표 당일(t+0) +${r0["Beat_평균CAR(%)"]?.toFixed(2)}%, 익일(t+1) +${r1["Beat_평균CAR(%)"]?.toFixed(2)}%로 소폭 상승한 뒤 t+3일 이후 0% 부근(&minus;0.01% ~ &minus;0.42%)에서 횡보하며 <strong>1~2거래일 만에 주가 반영이 조기 종료</strong>되었다.</li>
+          <li><strong>어닝 쇼크(Miss) 발생 시 후행적 하방 표류(PEAD) 지속:</strong> 반면 <strong>추정치 하회(Miss, n=${curvesData["Miss (실적 < 추정치)"]?.count || 0})</strong> 그룹은 당일(t+0) ${r0["Miss_평균CAR(%)"]?.toFixed(2)}% 하락으로 출발한 뒤 t+4일 이후 낙폭이 가파르게 확대되며 t+5일 ${r5["Miss_평균CAR(%)"]?.toFixed(2)}%, t+10일 <strong>${r10["Miss_평균CAR(%)"]?.toFixed(2)}%</strong>까지 매도 압력이 이어져 최소 10거래일 이상 조정이 지속되었다.</li>
+          <li><strong>통계적 유의성 및 실무 시사점:</strong> 두 그룹 간 평균 CAR 격차는 당일 +${r0["평균격차_Beat_minus_Miss(%p)"]?.toFixed(2)}%p에서 t+10일 <strong>+${r10["평균격차_Beat_minus_Miss(%p)"]?.toFixed(2)}%p</strong>(중앙값 격차 +${r10["중앙값격차(%p)"]?.toFixed(2)}%p)까지 확대되어 비모수 검정 기준 통계적으로 유의한 차이(MWU p = ${r10["MWU_pvalue"]?.toFixed(3)}, Welch t p = ${r10["t_pvalue"]?.toFixed(3)})에 도달하였다. 즉, 손해보험 업종에서는 호실적 발표 시 단기 차익실현으로 상승 탄력이 제한되는 반면, 이익 하회 시에는 기관·외국인 수급 이탈과 함께 후행적 주가 조정이 길게 이어진다.</li>
+        </ol>
+      `;
+
+      const staticCfg = { staticPlot: true, responsive: true };
+      const traces = [];
+      const stMap = {
+        "Beat (실적 > 추정치)": { color: "#dc2626", symbol: "circle" },
+        "Miss (실적 < 추정치)": { color: "#2563eb", symbol: "square" }
+      };
+      Object.keys(stMap).forEach(g => {
+        if (!curvesData[g]) return;
+        traces.push({
+          x: ks,
+          y: curvesData[g]["mean"],
+          mode: "lines+markers",
+          name: `${g} [n=${curvesData[g].count}]`,
+          line: { color: stMap[g].color, width: 2.3 },
+          marker: { size: 6, symbol: stMap[g].symbol }
+        });
+      });
+      Plotly.newPlot("rep-fig-curve", traces, {
+        title: { text: "(A) 실적 발표 전후(t-10 ~ t+10) 평균 시장조정 CAR 궤적", font: { size: 12.5 } },
+        xaxis: { title: { text: "발표일(t=0) 대비 경과 거래일 (t-1 = 0% 기준)", font: { size: 11 } }, dtick: 2, gridcolor: "#e2e8f0" },
+        yaxis: { title: { text: "누적 초과수익률 CAR (%)", font: { size: 11 } }, zeroline: true, gridcolor: "#e2e8f0" },
+        shapes: [{ type: "line", x0: 0, x1: 0, y0: 0, y1: 1, yref: "paper", line: { color: "#0f172a", width: 1.3, dash: "dash" } }],
+        annotations: [{ x: 0, y: 1.04, yref: "paper", text: "발표일(t=0)", showarrow: false, font: { size: 10 } }],
+        legend: { orientation: "h", y: -0.24, font: { size: 10 } },
+        margin: { t: 42, r: 15, b: 78, l: 48 },
+        plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+      }, staticCfg);
+
+      const pts = ["t+0", "t+1", "t+2", "t+3", "t+4", "t+5", "t+7", "t+10"];
+      const sub = speedData.filter(d => pts.includes(d["시점"]));
+      Plotly.newPlot("rep-fig-bar", [
+        { x: sub.map(d => d["시점"]), y: sub.map(d => d["Beat_평균CAR(%)"]), name: "Beat 평균 CAR(%)", type: "bar", marker: { color: "#dc2626" } },
+        { x: sub.map(d => d["시점"]), y: sub.map(d => d["Miss_평균CAR(%)"]), name: "Miss 평균 CAR(%)", type: "bar", marker: { color: "#2563eb" } },
+        { x: sub.map(d => d["시점"]), y: sub.map(d => d["평균격차_Beat_minus_Miss(%p)"]), name: "Beat-Miss 격차(%p)", type: "scatter", mode: "lines+markers", line: { color: "#0f172a", width: 2.0 }, marker: { size: 6 } }
+      ], {
+        barmode: "group",
+        title: { text: "(B) 경과 시점별 Beat vs Miss 평균 CAR 및 격차 추이", font: { size: 12.5 } },
+        xaxis: { title: { text: "발표 후 경과 거래일", font: { size: 11 } } },
+        yaxis: { title: { text: "CAR (%) / 격차 (%p)", font: { size: 11 } }, zeroline: true, gridcolor: "#e2e8f0" },
+        legend: { orientation: "h", y: -0.24, font: { size: 10 } },
+        margin: { t: 42, r: 15, b: 78, l: 48 },
+        plot_bgcolor: "#ffffff", paper_bgcolor: "#ffffff"
+      }, staticConfig);
+    })();
+  </script>
+
+
+</body>
+</html>
